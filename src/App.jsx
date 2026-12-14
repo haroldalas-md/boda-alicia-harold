@@ -11,7 +11,7 @@ import Invitados from './pages/Invitados'
 import Invitacion from './pages/Invitacion'
 import Avisos, { contarAvisos } from './pages/Avisos'
 import Damas from './pages/Damas'
-import Compras from './pages/Compras'
+import Compras, { ListaPublica } from './pages/Compras'
 import DamasLink from './pages/DamasLink'
 
 const PESTANAS = [
@@ -69,6 +69,8 @@ export default function App() {
   if (ruta) return configurado ? <Invitacion token={ruta[1]} /> : null
   const damas = window.location.pathname.match(/^\/d\/([0-9a-f-]{36})\/?$/i)
   if (damas) return configurado ? <DamasLink token={damas[1]} /> : null
+  const lista = window.location.pathname.match(/^\/l\/([0-9a-f-]{36})\/?$/i)
+  if (lista) return configurado ? <ListaPublica token={lista[1]} /> : null
   return <AppPrivada />
 }
 

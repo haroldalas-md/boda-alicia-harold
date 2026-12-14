@@ -587,3 +587,12 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--celeste); b
 .cp-foto-grande { width: 100%; max-height: 40vh; object-fit: contain; border-radius: 14px; background: #fff; }
 .cp-total-item { display: flex; justify-content: space-between; align-items: baseline; background: var(--celeste-suave); border-radius: 12px; padding: 10px 14px; }
 .cp-total-item b { font-size: 1.3rem; color: var(--azul-osc); }
+.cp-para { color: var(--azul) !important; }
+.cp-chicas { display: flex; flex-direction: column; gap: 10px; }
+.cp-chicas b { display: flex; align-items: center; gap: 6px; }
+.cp-chica-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.cp-chica-lista li { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 6px; font-size: .92rem; }
+.cp-chica-lista li.si span { text-decoration: line-through; color: var(--gris); }
+.cp-chica-lista button { border: 0; background: none; font-size: 1.05rem; color: var(--verde); padding: 2px; }
+.cp-chica-lista small { color: var(--gris); }
+.cp-publica { padding-bottom: 40px; }

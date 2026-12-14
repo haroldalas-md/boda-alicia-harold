@@ -1,6 +1,6 @@
 // Recibe un link (Pinterest, Instagram, cualquier página) y guarda su imagen
 // principal en Storage. Devuelve { path, title, enlace }.
-// Con { destino: 'damas' } la guarda en el bucket público de las bridesmaids (ideas de vestidos).
+// Con { destino: 'damas' | 'compras' } la guarda en el bucket público "damas" (vestidos y listas de compras).
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const cors = {
@@ -88,8 +88,10 @@ Deno.serve(async (req) => {
     if (bytes.byteLength > 10_000_000) return json({ error: "La imagen es demasiado grande" }, 422);
 
     const ext = tipo.includes("png") ? "png" : tipo.includes("webp") ? "webp" : "jpg";
-    const damas = body.destino === "damas";
-    const path = `${damas ? "vestidos" : "ideas"}/${crypto.randomUUID()}.${ext}`;
+    // "damas" (vestidos) y "compras" van al bucket público de nombres aleatorios
+    const damas = body.destino === "damas" || body.destino === "compras";
+    const carpeta = body.destino === "compras" ? "compras" : damas ? "vestidos" : "ideas";
+    const path = `${carpeta}/${crypto.randomUUID()}.${ext}`;
     const admin = createClient(supaUrl, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const { error } = await admin.storage.from(damas ? "damas" : "boda").upload(path, bytes, { contentType: tipo });
     if (error) return json({ error: "No pude guardar la imagen" }, 500);
