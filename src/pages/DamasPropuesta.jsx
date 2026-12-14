@@ -66,18 +66,19 @@ export default function DamasPropuesta({ v, token, previa }) {
 
       {paso.tipo === 'inicio' && (
         <div className="pp-centro" key="inicio">
-          <p className="pp-caps aparece d1">Para ti</p>
+          <p className="pp-brillo aparece d1">✧ ˚ ♡ ˚ ✧</p>
+          <p className="pp-caps aparece d1">para ti</p>
           <h1 className="aparece d2">{nombre}</h1>
           <div className="pp-cinta aparece d3">{paleta.slice(0, 6).map((h, k) => <span key={k} style={{ background: h }} />)}</div>
           <p className="pp-sub aparece d3">Te preparé algo con mucho cariño</p>
-          <p className="pp-toca aparece d4">Toca para empezar ›</p>
+          <p className="pp-toca aparece d4">toca para empezar ♡</p>
         </div>
       )}
 
       {paso.tipo === 'mensaje' && (
         <div className="pp-centro" key={`m${i}`}>
           <p className="pp-mensaje entra">{paso.texto}</p>
-          <p className="pp-toca suave">Toca para seguir ›</p>
+          <p className="pp-toca suave">toca para seguir ›</p>
         </div>
       )}
 
@@ -102,12 +103,12 @@ export default function DamasPropuesta({ v, token, previa }) {
             </div>
           )}
           {confirmo ? (
-            <p className="pp-listo entra">¡Te espero! 💙</p>
+            <p className="pp-listo entra">¡te espero! ♡</p>
           ) : (
-            <button className="pp-boton entra" onClick={(e) => { e.stopPropagation(); confirmar() }}>¡Ahí estaré! 💙</button>
+            <button className="pp-boton entra" onClick={(e) => { e.stopPropagation(); confirmar() }}>¡ahí estaré! ♡</button>
           )}
           <button className="pp-otra" onClick={(e) => { e.stopPropagation(); setI(0) }}>↺ Ver otra vez</button>
-          <p className="pp-firma">Con amor,<span>Alicia</span></p>
+          <p className="pp-firma">con amor,<span>Alicia</span></p>
         </div>
       )}
     </div>

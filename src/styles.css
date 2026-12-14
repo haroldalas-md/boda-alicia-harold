@@ -511,3 +511,46 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--celeste); b
 .vs-texto { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; font-size: .82rem; }
 .vs-texto i { font-style: normal; display: flex; align-items: center; gap: 5px; color: #6E695F; font-size: .75rem; }
 .vs-grande { width: 100%; max-height: 50vh; object-fit: contain; border-radius: 14px; background: #fff; }
+
+/* ===== Estilo aesthetic (minimalista, cute y girly) para lo que ven las bridesmaids ===== */
+.pp, .dm { --guion: 'Sacramento', 'Cormorant Garamond', cursive; --suave: 'Quicksand', 'Nunito Sans', sans-serif; --tinta-dm: #4A4440; font-family: var(--suave); }
+.pp { color: #4A4440; }
+.pp-brillo { margin: 0; font-size: .95rem; letter-spacing: .3em; color: #C9A9A6; }
+.pp-caps, .dm-caps, .dm-caps.oscuro { font-family: var(--suave); font-weight: 500; letter-spacing: .28em; text-transform: lowercase; font-size: .78rem; color: #A28C88; }
+.pp h1, .dm-hero h1 { font-family: var(--guion); font-style: normal; font-weight: 400; font-size: clamp(4.4rem, 22vw, 6.2rem); line-height: .95; color: #4A4440; }
+.pp-sub, .dm-sub { font-family: var(--suave); font-weight: 400; font-size: 1.02rem; letter-spacing: .02em; }
+.pp-toca { font-family: var(--suave); font-weight: 500; letter-spacing: .18em; text-transform: lowercase; font-size: .78rem; color: #A28C88; }
+.pp-mensaje { font-family: var(--suave); font-weight: 300; font-size: clamp(1.25rem, 5.4vw, 1.6rem); line-height: 1.6; letter-spacing: .01em; max-width: 440px; }
+.pp-polaroid { border-radius: 10px; padding: 10px 10px 14px; box-shadow: 0 18px 46px rgba(120,90,90,.18); }
+.pp-marco { border-radius: 6px; }
+.pp-polaroid figcaption { font-family: var(--guion); font-style: normal; font-size: 1.85rem; line-height: 1.1; }
+.pp-cita { border-radius: 26px; border: 1px solid rgba(255,255,255,.9); background: rgba(255,255,255,.6); backdrop-filter: blur(8px); padding: 18px 26px; }
+.pp-fecha { font-family: var(--suave); font-weight: 600; font-size: 1.25rem; letter-spacing: .02em; }
+.pp-lugar { font-family: var(--suave); font-style: normal; font-size: 1rem; }
+.pp-boton { background: #F6DCD6; color: #6B4E4A; border: 1px solid #fff; font-family: var(--suave); font-weight: 600; letter-spacing: .06em;
+  padding: 14px 34px; box-shadow: 0 10px 26px rgba(200,140,130,.28); }
+.pp-listo { font-family: var(--guion); font-style: normal; font-size: 2.8rem; }
+.pp-otra { font-family: var(--suave); }
+.pp-firma { font-family: var(--suave); font-size: .9rem; }
+.pp-firma span, .dm-pie span { font-family: var(--guion); font-style: normal; font-size: 2.6rem; }
+.pp-barras span { height: 2px; background: rgba(160,130,125,.2); }
+.pp-barras span.llena { background: rgba(160,130,125,.7); }
+.pp-cinta span, .dm-cinta span { border-radius: 99px; width: 14px; height: 14px; }
+
+.dm-hero h1 { margin: 6px 0 16px; }
+.dm-dias { font-family: var(--suave); letter-spacing: .06em; }
+.dm-dias b { font-family: var(--suave); font-weight: 600; }
+.dm-tarjeta { border-radius: 28px; border: 1px solid rgba(255,255,255,.9); background: rgba(255,255,255,.66); }
+.dm-tarjeta h2 { font-family: var(--guion); font-style: normal; font-weight: 400; font-size: 2.6rem; line-height: 1.1; }
+.dm-carta { font-family: var(--suave); font-weight: 300; font-size: 1.08rem; line-height: 1.7; }
+.dm-tuyo h2 { font-size: 3.2rem; }
+.dm-nombre { font-family: var(--suave); font-weight: 600; font-size: 1rem; }
+.dm-muestra.grande .dm-nombre { font-size: 1.15rem; }
+.dm-papel { border-radius: 14px; }
+.dm-hex { font-family: var(--suave); }
+.dm-grupo li { font-family: var(--suave); font-size: 1rem; }
+.dm-fotos figure { border-radius: 8px; }
+.dm-fotos figcaption { font-family: var(--guion); font-style: normal; font-size: 1.35rem; }
+.dm-boton-carta { font-family: var(--suave); font-size: 1rem; font-weight: 500; border-radius: 99px; background: #F6DCD6; color: #6B4E4A; border: 1px solid #fff; }
+.dm-pie { font-family: var(--suave); font-size: .9rem; }
+.dm-compartir { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--linea); padding-top: 12px; }

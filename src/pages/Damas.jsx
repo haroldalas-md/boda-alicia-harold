@@ -11,6 +11,10 @@ import { supabase } from '../lib/supabase'
 
 const ROLES = ['Bridesmaid', 'Maid of honor']
 const linkDe = (d) => `${window.location.origin}/d/${d.token}`
+const textoWA = (x) => x.etapa === 'propuesta'
+  ? `Hola ${x.nombre.split(' ')[0]} 💙\n\nTe preparé algo especial. Ábrelo cuando tengas un ratito tranquila:\n${linkDe(x)}\n\nAlicia`
+  : `Hola ${x.nombre.split(' ')[0]} 💐\n\nAquí está nuestro espacio con los colores de la boda y todo lo que vamos a ir definiendo:\n${linkDe(x)}\n\nCon cariño,\nAlicia`
+const enlaceWA = (x) => `https://wa.me/${numeroWhatsApp(x.telefono)}?text=${encodeURIComponent(textoWA(x))}`
 const hexValido = (h) => /^#[0-9A-Fa-f]{6}$/.test(h)
 
 function ordenar(paleta) {
@@ -126,7 +130,7 @@ function FotosDama({ dama }) {
   )
 }
 
-function EditarDama({ dama, paleta, total, onCerrar }) {
+function EditarDama({ dama, paleta, total, onCerrar, onPrevia }) {
   const d = useDatos()
   const [f, setF] = useState(() => ({
     nombre: '', telefono: '', rol: 'Bridesmaid', color_id: null, etapa: 'propuesta',
@@ -136,6 +140,7 @@ function EditarDama({ dama, paleta, total, onCerrar }) {
   }))
   const [msg, setMsg] = useState(null)
   const [guardada, setGuardada] = useState(dama)
+  const [copiado, setCopiado] = useState(false)
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }))
   const setMsgN = (n) => (e) => setF((x) => ({ ...x, mensajes: x.mensajes.map((m, k) => (k === n ? e.target.value : m)) }))
 
@@ -157,6 +162,20 @@ function EditarDama({ dama, paleta, total, onCerrar }) {
     } catch (e) { setMsg(e.message); return null }
   }
 
+  // Lo que lleva escrito, aunque todavía no lo guarde
+  const actual = () => ({
+    ...guardada, ...f, nombre: f.nombre || 'Amiga',
+    mensajes: f.mensajes.map((m) => m.trim()).filter(Boolean),
+  })
+
+  async function compartir(tipo) {
+    const x = await guardar(false)
+    if (!x) return
+    if (tipo === 'copiar') {
+      try { await navigator.clipboard.writeText(linkDe(x)); setCopiado(true); setTimeout(() => setCopiado(false), 1500) } catch { /* nada */ }
+    } else window.location.href = enlaceWA(x)
+  }
+
   async function borrar() {
     if (!confirm(`¿Quitar a ${guardada.nombre}? Su enlace dejará de funcionar.`)) return
     await d.borrar('damas', guardada.id)
@@ -164,7 +183,7 @@ function EditarDama({ dama, paleta, total, onCerrar }) {
   }
 
   return (
-    <Sheet abierto onCerrar={onCerrar} titulo={guardada?.id ? guardada.nombre : 'Nueva bridesmaid'}>
+    <Sheet abierto onCerrar={onCerrar} titulo={guardada?.id ? `Para ${guardada.nombre.split(' ')[0]} ♡` : 'Nueva bridesmaid'}>
       <Campo label="Nombre"><input value={f.nombre} onChange={set('nombre')} placeholder="Nombre y apellido" /></Campo>
       <Campo label="WhatsApp"><input type="tel" value={f.telefono ?? ''} onChange={set('telefono')} placeholder="7000 0000" /></Campo>
       <Campo label="¿Qué ve al abrir su enlace?">
@@ -219,6 +238,14 @@ function EditarDama({ dama, paleta, total, onCerrar }) {
       </Campo>
 
       {msg && <div className="aviso error">{msg}</div>}
+      <div className="dm-compartir">
+        <button className="btn secundario" onClick={() => onPrevia(actual())}>👀 Ver cómo la verá</button>
+        <div className="acciones">
+          <button className="btn secundario" onClick={() => compartir('copiar')}>{copiado ? '✓ Copiado' : '🔗 Copiar enlace'}</button>
+          <button className="btn secundario" onClick={() => compartir('wa')}>💬 WhatsApp</button>
+        </div>
+        <p className="ayuda">Al copiar o enviar, se guardan los cambios. El enlace es solo para ella y siempre muestra lo último que guardes.</p>
+      </div>
       <button className="btn grande" onClick={() => guardar(true)}>Guardar</button>
       {guardada?.id && <button className="enlace rojo" onClick={borrar}>Quitar de la lista</button>}
     </Sheet>
@@ -313,9 +340,6 @@ export default function Damas({ ir }) {
 
   useEffect(() => { document.body.style.overflow = preview ? 'hidden' : ''; return () => { document.body.style.overflow = '' } }, [preview])
 
-  const textoWA = (x) => x.etapa === 'propuesta'
-    ? `Hola ${x.nombre.split(' ')[0]} 💙\n\nTe preparé algo especial. Ábrelo cuando tengas un ratito tranquila:\n${linkDe(x)}\n\nAlicia`
-    : `Hola ${x.nombre.split(' ')[0]} 💐\n\nAquí está nuestro espacio con los colores de la boda y todo lo que vamos a ir definiendo:\n${linkDe(x)}\n\nCon cariño,\nAlicia`
 
   async function copiar(x) {
     try { await navigator.clipboard.writeText(linkDe(x)); setCopiado(x.id); setTimeout(() => setCopiado(null), 1500) } catch { /* nada */ }
@@ -424,9 +448,7 @@ export default function Damas({ ir }) {
                 </span>
               </button>
               <div className="dm-acciones">
-                {numeroWhatsApp(x.telefono)
-                  ? <a className="btn" href={`https://wa.me/${numeroWhatsApp(x.telefono)}?text=${encodeURIComponent(textoWA(x))}`} target="_blank" rel="noreferrer">WhatsApp</a>
-                  : <a className="btn" href={`https://wa.me/?text=${encodeURIComponent(textoWA(x))}`} target="_blank" rel="noreferrer">WhatsApp</a>}
+                <a className="btn" href={enlaceWA(x)} target="_blank" rel="noreferrer">WhatsApp</a>
                 <button className="btn secundario" onClick={() => copiar(x)}>{copiado === x.id ? '✓ Copiado' : '🔗 Link'}</button>
                 <button className="btn secundario" onClick={() => verPrevia(x)}>👀 Ver</button>
                 <button className="btn secundario" onClick={() => setCarta(x)}>🖨️ Carta</button>
@@ -438,7 +460,7 @@ export default function Damas({ ir }) {
       </section>
 
       {color && <EditarColor color={color.id ? color : null} total={paleta.length} onCerrar={() => setColor(null)} />}
-      {dama && <EditarDama dama={dama.id ? dama : null} paleta={paleta} total={d.damas.length} onCerrar={() => setDama(null)} />}
+      {dama && <EditarDama dama={dama.id ? dama : null} paleta={paleta} total={d.damas.length} onCerrar={() => setDama(null)} onPrevia={verPrevia} />}
       {mensaje && <Mensaje onCerrar={() => setMensaje(false)} />}
       {reunion && <Reunion onCerrar={() => setReunion(false)} />}
       {estilo && <EstiloCarta paleta={paleta} onCerrar={() => setEstilo(false)} />}
