@@ -13,8 +13,11 @@ export function fechaBonita(iso) {
 }
 
 function fondo(paleta) {
-  const pos = ['15% 10%', '85% 18%', '10% 60%', '90% 70%', '50% 100%', '40% 40%']
-  return [...paleta.slice(0, 6).map((h, i) => `radial-gradient(circle at ${pos[i]}, ${h}B3 0, ${h}00 48%)`), '#FBF8F4'].join(',')
+  // El principal (celeste) domina; los secundarios solo como toques suaves
+  const [p, ...sec] = paleta
+  const grandes = ['8% 6%', '95% 38%', '20% 78%', '85% 100%'].map((pos) => `radial-gradient(circle at ${pos}, ${p}E6 0, ${p}00 55%)`)
+  const toques = ['88% 6%', '4% 44%', '60% 62%'].map((pos, i) => sec[i] ? `radial-gradient(circle at ${pos}, ${sec[i]}59 0, ${sec[i]}00 24%)` : null).filter(Boolean)
+  return [...toques, ...grandes, `color-mix(in srgb, ${p} 22%, #FBFCFE)`].join(',')
 }
 
 /** Historia tipo "stories": fotos y mensajes de Alicia → invitación a verse en persona */
@@ -57,7 +60,7 @@ export default function DamasPropuesta({ v, token, previa }) {
   const r = v.reunion || {}
 
   return (
-    <div className="pp" style={{ background: fondo(paleta.length ? paleta : ['#CAD2DB', '#F3CDC4', '#F9D38B']) }} onClick={tocar}>
+    <div className="pp" style={{ background: fondo(paleta.length ? paleta : ['#CAD2DB', '#F3CDC4', '#F9D38B']), '--principal': paleta[0] || '#CAD2DB' }} onClick={tocar}>
       {i > 0 && (
         <div className="pp-barras">
           {pasos.slice(1).map((_, k) => <span key={k} className={k < i ? 'llena' : ''} />)}

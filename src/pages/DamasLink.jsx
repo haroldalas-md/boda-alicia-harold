@@ -14,10 +14,14 @@ function tinta(hex) {
 }
 
 // Fondo de acuarela hecho con los colores de la paleta
-function fondoAcuarela(paleta) {
-  const pos = ['12% 8%', '88% 14%', '6% 52%', '94% 58%', '20% 96%', '80% 92%']
-  const capas = paleta.slice(0, 6).map((c, i) => `radial-gradient(circle at ${pos[i]}, ${c.hex}A6 0, ${c.hex}00 46%)`)
-  return [...capas, '#FBF8F4'].join(',')
+function fondoAcuarela(lista) {
+  const paleta = lista.map((c) => c.hex)
+  if (!paleta.length) return '#FBFCFE'
+  // El principal (celeste) domina; los secundarios solo como toques suaves
+  const [p, ...sec] = paleta
+  const grandes = ['8% 6%', '95% 38%', '20% 78%', '85% 100%'].map((pos) => `radial-gradient(circle at ${pos}, ${p}E6 0, ${p}00 55%)`)
+  const toques = ['88% 6%', '4% 44%', '60% 62%'].map((pos, i) => sec[i] ? `radial-gradient(circle at ${pos}, ${sec[i]}59 0, ${sec[i]}00 24%)` : null).filter(Boolean)
+  return [...toques, ...grandes, `color-mix(in srgb, ${p} 22%, #FBFCFE)`].join(',')
 }
 
 function Muestra({ c, grande, mio }) {
@@ -78,7 +82,7 @@ export default function DamasLink({ token, datos, onCerrar }) {
   const no = lineas(cfg.damas_no)
 
   return (
-    <div className="dm" style={{ background: fondoAcuarela(paleta) }}>
+    <div className="dm" style={{ background: fondoAcuarela(paleta), '--principal': paleta[0]?.hex || '#CAD2DB' }}>
       {onCerrar && <button className="dm-cerrar" onClick={onCerrar}>✕ Cerrar vista previa</button>}
 
       <header className="dm-hero">
