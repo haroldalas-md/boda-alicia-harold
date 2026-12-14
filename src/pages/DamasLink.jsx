@@ -4,6 +4,7 @@ import { FECHA_BODA, diasHasta } from '../lib/format'
 import { urlFotoDama } from '../lib/files'
 import DamasPropuesta from './DamasPropuesta'
 import VistaCarta from './DamasCarta'
+import { MuroVestidos } from './Vestidos'
 
 // Texto oscuro o claro según qué tan claro es el color
 function tinta(hex) {
@@ -141,6 +142,14 @@ export default function DamasLink({ token, datos, onCerrar }) {
                 </div>
               )}
             </div>
+          </section>
+        )}
+
+        {(v.vestidos || []).length > 0 && (
+          <section className="dm-tarjeta">
+            <h2>Ideas de vestidos</h2>
+            <p className="dm-ayuda">Toca una para verla en Pinterest. Las de ⭐ son las favoritas de Alicia.</p>
+            <MuroVestidos vestidos={v.vestidos} paleta={paleta} />
           </section>
         )}
 

@@ -4,6 +4,7 @@ import { Campo, Chips, Sheet, Vacio } from '../components/ui'
 import { numeroWhatsApp, useAjustes } from './Invitados'
 import DamasLink from './DamasLink'
 import Cortejo from './Cortejo'
+import Vestidos from './Vestidos'
 import VistaCarta, { Carta, LETRAS } from './DamasCarta'
 import { subirFotoDama, urlFotoDama } from '../lib/files'
 import { supabase } from '../lib/supabase'
@@ -335,7 +336,7 @@ export default function Damas({ ir }) {
     }
     const config = Object.fromEntries(Object.entries(cfg).filter(([k]) => k.startsWith('damas_') || k.startsWith('carta_') || k.startsWith('inv_')))
     setPreview({
-      etapa: 'dama', nombre: x?.nombre ?? 'Amiga', rol: x?.rol ?? 'Bridesmaid', color_id: x?.color_id ?? null, carta: x?.carta ?? null, fotos,
+      etapa: 'dama', vestidos: [...d.vestidos].sort((a, b) => b.favorito - a.favorito), nombre: x?.nombre ?? 'Amiga', rol: x?.rol ?? 'Bridesmaid', color_id: x?.color_id ?? null, carta: x?.carta ?? null, fotos,
       paleta, config, grupo: d.damas.filter((g) => g.etapa === 'dama').map((g) => ({ nombre: g.nombre.split(' ')[0], color_id: g.color_id, rol: g.rol })),
     })
   }
@@ -389,6 +390,8 @@ export default function Damas({ ir }) {
       </section>
 
       {paleta.length > 0 && <Cortejo paleta={paleta} onUsarPrincipal={usarPrincipal} />}
+
+      <Vestidos paleta={paleta} />
 
       <div className="acciones">
         <button className="btn secundario" onClick={() => setReunion(true)}>📍 Reunión</button>

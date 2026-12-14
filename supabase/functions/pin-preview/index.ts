@@ -1,5 +1,6 @@
 // Recibe un link (Pinterest, Instagram, cualquier página) y guarda su imagen
 // principal en Storage. Devuelve { path, title, enlace }.
+// Con { destino: 'damas' } la guarda en el bucket público de las bridesmaids (ideas de vestidos).
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const cors = {
@@ -71,7 +72,7 @@ Deno.serve(async (req) => {
   const { data: esMiembro } = await usuario.rpc("es_miembro");
   if (!esMiembro) return json({ error: "Sin acceso" }, 403);
 
-  let body: { url?: string };
+  let body: { url?: string; destino?: string };
   try { body = await req.json(); } catch { return json({ error: "JSON inválido" }, 400); }
   const url = urlSegura(body.url ?? "");
   if (!url) return json({ error: "Link no válido" }, 400);
@@ -87,9 +88,10 @@ Deno.serve(async (req) => {
     if (bytes.byteLength > 10_000_000) return json({ error: "La imagen es demasiado grande" }, 422);
 
     const ext = tipo.includes("png") ? "png" : tipo.includes("webp") ? "webp" : "jpg";
-    const path = `ideas/${crypto.randomUUID()}.${ext}`;
+    const damas = body.destino === "damas";
+    const path = `${damas ? "vestidos" : "ideas"}/${crypto.randomUUID()}.${ext}`;
     const admin = createClient(supaUrl, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-    const { error } = await admin.storage.from("boda").upload(path, bytes, { contentType: tipo });
+    const { error } = await admin.storage.from(damas ? "damas" : "boda").upload(path, bytes, { contentType: tipo });
     if (error) return json({ error: "No pude guardar la imagen" }, 500);
 
     return json({ path, title, enlace: final });
