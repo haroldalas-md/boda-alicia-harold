@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 
 // Reduce fotos del iPhone (a veces 5–10 MB) antes de subirlas
-async function comprimir(file, max = 1600) {
+export async function comprimir(file, max = 1600) {
   if (!file.type.startsWith('image/')) return file
   try {
     const bmp = await createImageBitmap(file)
@@ -52,3 +52,13 @@ export function useImagen(path, urlExterna) {
   }, [path, urlExterna])
   return src
 }
+
+// Fotos de las bridesmaids: bucket público "damas" (nombre aleatorio, no se puede listar)
+export async function subirFotoDama(file, damaId) {
+  const listo = await comprimir(file, 1800)
+  const path = `${damaId}/${crypto.randomUUID()}.jpg`
+  const { error } = await supabase.storage.from('damas').upload(path, listo, { contentType: 'image/jpeg' })
+  if (error) throw error
+  return path
+}
+export const urlFotoDama = (path) => supabase.storage.from('damas').getPublicUrl(path).data.publicUrl

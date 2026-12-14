@@ -3,6 +3,10 @@ import { useDatos } from '../lib/data'
 import { Campo, Chips, Sheet, Vacio } from '../components/ui'
 import { numeroWhatsApp, useAjustes } from './Invitados'
 import DamasLink from './DamasLink'
+import Cortejo from './Cortejo'
+import VistaCarta, { Carta, LETRAS } from './DamasCarta'
+import { subirFotoDama, urlFotoDama } from '../lib/files'
+import { supabase } from '../lib/supabase'
 
 const ROLES = ['Bridesmaid', 'Maid of honor']
 const linkDe = (d) => `${window.location.origin}/d/${d.token}`
@@ -65,32 +69,137 @@ function EditarColor({ color, total, onCerrar }) {
 }
 
 // ---------- Editar una bridesmaid ----------
+function FotosDama({ dama }) {
+  const d = useDatos()
+  const fotos = d.damas_fotos.filter((f) => f.dama_id === dama.id)
+  const [subiendo, setSubiendo] = useState(0)
+  const [msg, setMsg] = useState(null)
+
+  async function subir(e) {
+    const archivos = [...e.target.files]
+    e.target.value = ''
+    setSubiendo(archivos.length); setMsg(null)
+    let orden = fotos.length
+    for (const a of archivos) {
+      try {
+        const path = await subirFotoDama(a, dama.id)
+        await d.crear('damas_fotos', { dama_id: dama.id, path, orden: orden++ })
+      } catch (err) { setMsg(err.message) }
+      setSubiendo((n) => n - 1)
+    }
+  }
+  async function quitar(f) {
+    if (!confirm('¿Quitar esta foto?')) return
+    await d.borrar('damas_fotos', f.id)
+    await supabase.storage.from('damas').remove([f.path])
+  }
+  async function mover(f, paso) {
+    const lista = [...fotos]
+    const k = lista.findIndex((x) => x.id === f.id)
+    const j = k + paso
+    if (j < 0 || j >= lista.length) return
+    ;[lista[k], lista[j]] = [lista[j], lista[k]]
+    await Promise.all(lista.map((x, n) => (x.orden !== n ? d.editar('damas_fotos', x.id, { orden: n }) : null)))
+  }
+
+  return (
+    <div className="dm-fotos-admin">
+      {fotos.map((f, n) => (
+        <div key={f.id} className="dm-foto-admin">
+          <img src={urlFotoDama(f.path)} alt="" />
+          <input defaultValue={f.pie ?? ''} placeholder="Pie de foto (opcional)"
+            onBlur={(e) => e.target.value !== (f.pie ?? '') && d.editar('damas_fotos', f.id, { pie: e.target.value || null })} />
+          <div className="dm-foto-botones">
+            <button onClick={() => mover(f, -1)} disabled={n === 0} aria-label="Antes">↑</button>
+            <button onClick={() => mover(f, 1)} disabled={n === fotos.length - 1} aria-label="Después">↓</button>
+            <button onClick={() => quitar(f)} aria-label="Quitar">✕</button>
+          </div>
+        </div>
+      ))}
+      <label className="btn secundario">
+        {subiendo ? `Subiendo ${subiendo}…` : '📷 Agregar fotos'}
+        <input type="file" accept="image/*" multiple hidden onChange={subir} />
+      </label>
+      {msg && <div className="aviso error">{msg}</div>}
+    </div>
+  )
+}
+
 function EditarDama({ dama, paleta, total, onCerrar }) {
   const d = useDatos()
-  const [f, setF] = useState(() => dama ?? { nombre: '', telefono: '', rol: 'Bridesmaid', color_id: null })
+  const [f, setF] = useState(() => ({
+    nombre: '', telefono: '', rol: 'Bridesmaid', color_id: null, etapa: 'propuesta',
+    reunion_fecha: '', reunion_hora: '', reunion_lugar: '', carta: '',
+    ...(dama ?? {}),
+    mensajes: dama?.mensajes?.length ? dama.mensajes : [''],
+  }))
   const [msg, setMsg] = useState(null)
+  const [guardada, setGuardada] = useState(dama)
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }))
+  const setMsgN = (n) => (e) => setF((x) => ({ ...x, mensajes: x.mensajes.map((m, k) => (k === n ? e.target.value : m)) }))
 
-  async function guardar() {
-    if (!f.nombre.trim()) return setMsg('Escribe su nombre')
-    const fila = { nombre: f.nombre.trim(), telefono: f.telefono?.trim() || null, rol: f.rol, color_id: f.color_id || null }
+  async function guardar(cerrar = true) {
+    if (!f.nombre.trim()) { setMsg('Escribe su nombre'); return null }
+    const fila = {
+      nombre: f.nombre.trim(), telefono: f.telefono?.trim() || null, rol: f.rol, color_id: f.color_id || null, etapa: f.etapa,
+      mensajes: f.mensajes.map((m) => m.trim()).filter(Boolean),
+      reunion_fecha: f.reunion_fecha || null, reunion_hora: f.reunion_hora?.trim() || null, reunion_lugar: f.reunion_lugar?.trim() || null,
+      carta: f.carta?.trim() || null,
+    }
     try {
-      if (dama?.id) await d.editar('damas', dama.id, fila)
-      else await d.crear('damas', { ...fila, orden: total })
-      onCerrar()
-    } catch (e) { setMsg(e.message) }
+      let nueva
+      if (guardada?.id) { await d.editar('damas', guardada.id, fila); nueva = { ...guardada, ...fila } }
+      else nueva = await d.crear('damas', { ...fila, orden: total })
+      setGuardada(nueva)
+      if (cerrar) onCerrar()
+      return nueva
+    } catch (e) { setMsg(e.message); return null }
   }
 
   async function borrar() {
-    if (!confirm(`¿Quitar a ${dama.nombre}? Su enlace dejará de funcionar.`)) return
-    await d.borrar('damas', dama.id)
+    if (!confirm(`¿Quitar a ${guardada.nombre}? Su enlace dejará de funcionar.`)) return
+    await d.borrar('damas', guardada.id)
     onCerrar()
   }
 
   return (
-    <Sheet abierto onCerrar={onCerrar} titulo={dama?.id ? dama.nombre : 'Nueva bridesmaid'}>
+    <Sheet abierto onCerrar={onCerrar} titulo={guardada?.id ? guardada.nombre : 'Nueva bridesmaid'}>
       <Campo label="Nombre"><input value={f.nombre} onChange={set('nombre')} placeholder="Nombre y apellido" /></Campo>
       <Campo label="WhatsApp"><input type="tel" value={f.telefono ?? ''} onChange={set('telefono')} placeholder="7000 0000" /></Campo>
+      <Campo label="¿Qué ve al abrir su enlace?">
+        <Chips valor={f.etapa} onCambio={(v) => setF((x) => ({ ...x, etapa: v }))}
+          opciones={[{ valor: 'propuesta', label: '💌 La sorpresa' }, { valor: 'dama', label: '💐 Ya dijo que sí' }]} />
+      </Campo>
+      <p className="ayuda">
+        {f.etapa === 'propuesta'
+          ? 'Verá sus fotos y tus mensajes, y al final la invitación a reunirse. No se menciona nada de bridesmaids.'
+          : 'Verá los colores, su carta y toda la información de la boda.'}
+      </p>
+
+      <h3 className="dm-sub-admin">💬 Tus mensajes para ella</h3>
+      {f.mensajes.map((m, n) => (
+        <div key={n} className="dm-mensaje-admin">
+          <textarea rows={3} value={m} onChange={setMsgN(n)} placeholder={n === 0 ? 'Ej. ¿Te acuerdas cuando teníamos 8 años…?' : 'Otro mensaje'} />
+          {f.mensajes.length > 1 && <button className="btn-icono" onClick={() => setF((x) => ({ ...x, mensajes: x.mensajes.filter((_, k) => k !== n) }))}>✕</button>}
+        </div>
+      ))}
+      <button className="enlace" onClick={() => setF((x) => ({ ...x, mensajes: [...x.mensajes, ''] }))}>＋ Otro mensaje</button>
+
+      <h3 className="dm-sub-admin">📷 Fotos juntas</h3>
+      {guardada?.id
+        ? <FotosDama dama={guardada} />
+        : <button className="btn secundario" onClick={() => guardar(false)}>Guardar para poder subir fotos</button>}
+      <p className="ayuda">Se muestran en orden, intercaladas con tus mensajes.</p>
+
+      <h3 className="dm-sub-admin">📍 Reunión con ella (opcional)</h3>
+      <p className="ayuda">Si la dejas vacía, se usa la reunión general para todas.</p>
+      <div className="dos-col">
+        <Campo label="Fecha"><input type="date" value={f.reunion_fecha ?? ''} onChange={set('reunion_fecha')} /></Campo>
+        <Campo label="Hora"><input value={f.reunion_hora ?? ''} onChange={set('reunion_hora')} placeholder="4:00 pm" /></Campo>
+      </div>
+      <Campo label="Lugar"><input value={f.reunion_lugar ?? ''} onChange={set('reunion_lugar')} placeholder="Ej. Café en la Zona Rosa" /></Campo>
+
+      <h3 className="dm-sub-admin">💐 Cuando ya sea bridesmaid</h3>
       <Campo label="Papel">
         <Chips valor={f.rol} onCambio={(v) => setF((x) => ({ ...x, rol: v }))} opciones={ROLES.map((r) => ({ valor: r, label: r }))} />
       </Campo>
@@ -104,9 +213,69 @@ function EditarDama({ dama, paleta, total, onCerrar }) {
           ))}
         </div>
       </Campo>
+      <Campo label="Unas palabras solo para ella en su carta (opcional)">
+        <textarea rows={3} value={f.carta ?? ''} onChange={set('carta')} />
+      </Campo>
+
       {msg && <div className="aviso error">{msg}</div>}
-      <button className="btn grande" onClick={guardar}>Guardar</button>
-      {dama?.id && <button className="enlace rojo" onClick={borrar}>Quitar de la lista</button>}
+      <button className="btn grande" onClick={() => guardar(true)}>Guardar</button>
+      {guardada?.id && <button className="enlace rojo" onClick={borrar}>Quitar de la lista</button>}
+    </Sheet>
+  )
+}
+
+// ---------- Reunión general ----------
+function Reunion({ onCerrar }) {
+  const [cfg, guardar] = useAjustes()
+  const claves = ['damas_reunion_texto', 'damas_reunion_fecha', 'damas_reunion_hora', 'damas_reunion_lugar']
+  const [f, setF] = useState(() => Object.fromEntries(claves.map((k) => [k, cfg[k] ?? ''])))
+  const [msg, setMsg] = useState(null)
+  const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }))
+  return (
+    <Sheet abierto onCerrar={onCerrar} titulo="Invitación a reunirse">
+      <p className="ayuda">Es lo último que ven en la sorpresa. Vale para todas, salvo a las que les pongas una reunión propia.</p>
+      <Campo label="Mensaje final"><textarea rows={3} value={f.damas_reunion_texto} onChange={set('damas_reunion_texto')} /></Campo>
+      <div className="dos-col">
+        <Campo label="Fecha"><input type="date" value={f.damas_reunion_fecha} onChange={set('damas_reunion_fecha')} /></Campo>
+        <Campo label="Hora"><input value={f.damas_reunion_hora} onChange={set('damas_reunion_hora')} placeholder="4:00 pm" /></Campo>
+      </div>
+      <Campo label="Lugar"><input value={f.damas_reunion_lugar} onChange={set('damas_reunion_lugar')} placeholder="Ej. Mi casa 🏡" /></Campo>
+      {msg && <div className="aviso error">{msg}</div>}
+      <button className="btn grande" onClick={async () => { try { await guardar(f); onCerrar() } catch (e) { setMsg(e.message) } }}>Guardar</button>
+    </Sheet>
+  )
+}
+
+// ---------- Estilo de la carta ----------
+function EstiloCarta({ paleta, onCerrar }) {
+  const d = useDatos()
+  const [cfg, guardar] = useAjustes()
+  const claves = ['carta_titulo', 'carta_texto', 'carta_fondo', 'carta_acento', 'carta_letra']
+  const [f, setF] = useState(() => Object.fromEntries(claves.map((k) => [k, cfg[k] ?? ''])))
+  const [msg, setMsg] = useState(null)
+  const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }))
+  const ejemplo = d.damas.find((x) => x.etapa === 'dama') || d.damas[0] || { nombre: 'Sofía' }
+  const fondos = ['#FFFFFF', '#FBF8F4', ...paleta.map((c) => c.hex)]
+  return (
+    <Sheet abierto onCerrar={onCerrar} titulo="Estilo de la carta">
+      <div className="carta-mini"><Carta dama={ejemplo} cfg={{ ...cfg, ...f }} paleta={paleta} /></div>
+      <Campo label="Letra"><Chips valor={f.carta_letra || 'clasica'} onCambio={(v) => setF((x) => ({ ...x, carta_letra: v }))} opciones={LETRAS} /></Campo>
+      <Campo label="Color del papel">
+        <div className="dm-elegir">
+          {fondos.map((h) => <button key={h} className={`dm-op ${f.carta_fondo === h ? 'activo' : ''}`} onClick={() => setF((x) => ({ ...x, carta_fondo: h }))}><span className="dm-punto" style={{ background: h }} /></button>)}
+        </div>
+      </Campo>
+      <Campo label="Color de los detalles">
+        <div className="dm-elegir">
+          <button className={`dm-op ${!f.carta_acento ? 'activo' : ''}`} onClick={() => setF((x) => ({ ...x, carta_acento: '' }))}>El principal</button>
+          {paleta.map((c) => <button key={c.id} className={`dm-op ${f.carta_acento === c.hex ? 'activo' : ''}`} onClick={() => setF((x) => ({ ...x, carta_acento: c.hex }))}><span className="dm-punto" style={{ background: c.hex }} /></button>)}
+        </div>
+      </Campo>
+      <Campo label="Título"><input value={f.carta_titulo} onChange={set('carta_titulo')} /></Campo>
+      <Campo label="Texto para todas"><textarea rows={4} value={f.carta_texto} onChange={set('carta_texto')} /></Campo>
+      <p className="ayuda">Los detalles de la boda (hora, lugar, itinerario y vestimenta) salen de los ajustes de la invitación.</p>
+      {msg && <div className="aviso error">{msg}</div>}
+      <button className="btn grande" onClick={async () => { try { await guardar(f); onCerrar() } catch (e) { setMsg(e.message) } }}>Guardar</button>
     </Sheet>
   )
 }
@@ -136,23 +305,55 @@ export default function Damas({ ir }) {
   const [dama, setDama] = useState(null)
   const [mensaje, setMensaje] = useState(false)
   const [preview, setPreview] = useState(null)
+  const [reunion, setReunion] = useState(false)
+  const [estilo, setEstilo] = useState(false)
+  const [carta, setCarta] = useState(null)
   const [copiado, setCopiado] = useState(null)
 
   useEffect(() => { document.body.style.overflow = preview ? 'hidden' : ''; return () => { document.body.style.overflow = '' } }, [preview])
 
-  const textoWA = (x) => `Hola ${x.nombre.split(' ')[0]} 💐\n\nPreparé un espacio para nosotras con los colores de la boda y todo lo que vamos a ir definiendo. Aquí lo puedes ver:\n${linkDe(x)}\n\nCon cariño,\nAlicia`
+  const textoWA = (x) => x.etapa === 'propuesta'
+    ? `Hola ${x.nombre.split(' ')[0]} 💙\n\nTe preparé algo especial. Ábrelo cuando tengas un ratito tranquila:\n${linkDe(x)}\n\nAlicia`
+    : `Hola ${x.nombre.split(' ')[0]} 💐\n\nAquí está nuestro espacio con los colores de la boda y todo lo que vamos a ir definiendo:\n${linkDe(x)}\n\nCon cariño,\nAlicia`
 
   async function copiar(x) {
     try { await navigator.clipboard.writeText(linkDe(x)); setCopiado(x.id); setTimeout(() => setCopiado(null), 1500) } catch { /* nada */ }
   }
 
   function verPrevia(x) {
-    const config = Object.fromEntries(Object.entries(cfg).filter(([k]) => k.startsWith('damas_')))
+    const fotos = x ? d.damas_fotos.filter((f) => f.dama_id === x.id).map((f) => ({ path: f.path, pie: f.pie })) : []
+    if (x?.etapa === 'propuesta') {
+      setPreview({
+        etapa: 'propuesta', nombre: x.nombre, mensajes: x.mensajes || [], fotos, confirmo_en: null,
+        paleta: paleta.map((c) => c.hex),
+        reunion: {
+          fecha: x.reunion_fecha || cfg.damas_reunion_fecha || null, hora: x.reunion_hora || cfg.damas_reunion_hora || null,
+          lugar: x.reunion_lugar || cfg.damas_reunion_lugar || null, texto: cfg.damas_reunion_texto || null,
+        },
+      })
+      return
+    }
+    const config = Object.fromEntries(Object.entries(cfg).filter(([k]) => k.startsWith('damas_') || k.startsWith('carta_') || k.startsWith('inv_')))
     setPreview({
-      nombre: x?.nombre ?? 'Amiga', rol: x?.rol ?? 'Bridesmaid', color_id: x?.color_id ?? null,
-      paleta, config, grupo: d.damas.map((g) => ({ nombre: g.nombre.split(' ')[0], color_id: g.color_id, rol: g.rol })),
+      etapa: 'dama', nombre: x?.nombre ?? 'Amiga', rol: x?.rol ?? 'Bridesmaid', color_id: x?.color_id ?? null, carta: x?.carta ?? null, fotos,
+      paleta, config, grupo: d.damas.filter((g) => g.etapa === 'dama').map((g) => ({ nombre: g.nombre.split(' ')[0], color_id: g.color_id, rol: g.rol })),
     })
   }
+
+  async function usarPrincipal(a) {
+    const actual = paleta.find((c) => c.rol === 'principal')
+    if (!confirm(`¿Cambiar el color principal a ${a.nombre}?`)) return
+    const fila = { nombre: a.nombre, hex: a.hex, pantone: a.pantone, rol: 'principal' }
+    if (actual) await d.editar('paleta', actual.id, fila)
+    else await d.crear('paleta', { ...fila, orden: 0 })
+  }
+
+  function estado(x) {
+    if (x.etapa === 'dama') return x.vista_en ? '💐 Bridesmaid · ya vio su espacio' : '💐 Bridesmaid'
+    if (x.confirmo_en) return '💌 ✅ Confirmó la reunión'
+    return x.vista_en ? '💌 Ya abrió la sorpresa' : '💌 Sorpresa sin abrir'
+  }
+
 
   return (
     <div className="pagina">
@@ -187,9 +388,16 @@ export default function Damas({ ir }) {
         {!paleta.length && <Vacio emoji="🎨" texto="Agrega el primer color de la boda." />}
       </section>
 
+      {paleta.length > 0 && <Cortejo paleta={paleta} onUsarPrincipal={usarPrincipal} />}
+
+      <div className="acciones">
+        <button className="btn secundario" onClick={() => setReunion(true)}>📍 Reunión</button>
+        <button className="btn secundario" onClick={() => setEstilo(true)}>💌 Estilo de carta</button>
+      </div>
+
       <section className="tarjeta" onClick={() => setMensaje(true)}>
         <div className="fila-entre">
-          <h3>Mensaje para ellas</h3>
+          <h3>Bienvenida (cuando ya dijeron que sí)</h3>
           <span className="meta">Editar ›</span>
         </div>
         <p className="detalle dm-recorte">{cfg.damas_bienvenida || 'Escribe unas palabras de bienvenida.'}</p>
@@ -209,7 +417,7 @@ export default function Damas({ ir }) {
                 <span className="dm-punto grande" style={{ background: c?.hex || '#E8E2DA' }} />
                 <span className="dm-lista-texto">
                   <b>{x.nombre}</b>
-                  <small>{x.rol}{c ? ` · ${c.nombre}` : ''} · {x.vista_en ? '👀 Ya lo abrió' : 'Aún no lo abre'}</small>
+                  <small>{estado(x)}{c ? ` · ${c.nombre}` : ''}</small>
                 </span>
               </button>
               <div className="dm-acciones">
@@ -218,6 +426,7 @@ export default function Damas({ ir }) {
                   : <a className="btn" href={`https://wa.me/?text=${encodeURIComponent(textoWA(x))}`} target="_blank" rel="noreferrer">WhatsApp</a>}
                 <button className="btn secundario" onClick={() => copiar(x)}>{copiado === x.id ? '✓ Copiado' : '🔗 Link'}</button>
                 <button className="btn secundario" onClick={() => verPrevia(x)}>👀 Ver</button>
+                <button className="btn secundario" onClick={() => setCarta(x)}>🖨️ Carta</button>
               </div>
             </div>
           )
@@ -228,6 +437,9 @@ export default function Damas({ ir }) {
       {color && <EditarColor color={color.id ? color : null} total={paleta.length} onCerrar={() => setColor(null)} />}
       {dama && <EditarDama dama={dama.id ? dama : null} paleta={paleta} total={d.damas.length} onCerrar={() => setDama(null)} />}
       {mensaje && <Mensaje onCerrar={() => setMensaje(false)} />}
+      {reunion && <Reunion onCerrar={() => setReunion(false)} />}
+      {estilo && <EstiloCarta paleta={paleta} onCerrar={() => setEstilo(false)} />}
+      {carta && <VistaCarta dama={carta} cfg={cfg} paleta={paleta} onCerrar={() => setCarta(null)} />}
       {preview && <div className="dm-previa"><DamasLink datos={preview} onCerrar={() => setPreview(null)} /></div>}
     </div>
   )

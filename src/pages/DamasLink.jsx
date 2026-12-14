@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { FECHA_BODA, diasHasta } from '../lib/format'
+import { urlFotoDama } from '../lib/files'
+import DamasPropuesta from './DamasPropuesta'
+import VistaCarta from './DamasCarta'
 
 // Texto oscuro o claro según qué tan claro es el color
 function tinta(hex) {
@@ -40,6 +43,7 @@ function Muestra({ c, grande, mio }) {
 /** Página que ven las bridesmaids. `datos` permite verla como vista previa desde la app. */
 export default function DamasLink({ token, datos, onCerrar }) {
   const [v, setV] = useState(datos ?? undefined)
+  const [carta, setCarta] = useState(false)
 
   useEffect(() => {
     if (datos) { setV(datos); return }
@@ -52,6 +56,13 @@ export default function DamasLink({ token, datos, onCerrar }) {
       <div className="dm-flor">💐</div>
       <p>No encontramos este enlace. Revisa que esté completo o escríbele a Alicia.</p>
     </div>
+  )
+
+  if (v.etapa === 'propuesta') return (
+    <>
+      {onCerrar && <button className="dm-cerrar flotante" onClick={onCerrar}>✕ Cerrar vista previa</button>}
+      <DamasPropuesta v={v} token={token} previa={!!datos} />
+    </>
   )
 
   const paleta = v.paleta || []
@@ -133,6 +144,22 @@ export default function DamasLink({ token, datos, onCerrar }) {
           </section>
         )}
 
+        {(v.fotos || []).length > 0 && (
+          <section className="dm-tarjeta">
+            <h2>Nuestra historia</h2>
+            <div className="dm-fotos">
+              {v.fotos.map((f, i) => (
+                <figure key={i} style={{ '--giro': `${(i % 2 ? 1 : -1) * (1 + (i % 3))}deg` }}>
+                  <img src={urlFotoDama(f.path)} alt="" loading="lazy" />
+                  {f.pie && <figcaption>{f.pie}</figcaption>}
+                </figure>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <button className="dm-boton-carta" onClick={() => setCarta(true)}>💌 Ver mi carta con todos los detalles</button>
+
         {(v.grupo || []).length > 1 && (
           <section className="dm-tarjeta">
             <h2>Las chicas</h2>
@@ -150,6 +177,7 @@ export default function DamasLink({ token, datos, onCerrar }) {
 
         <p className="dm-pie">Con cariño,<span>Alicia</span></p>
       </main>
+      {carta && <VistaCarta dama={{ nombre: v.nombre, color_id: v.color_id, carta: v.carta }} cfg={cfg} paleta={paleta} onCerrar={() => setCarta(false)} />}
     </div>
   )
 }
