@@ -11,6 +11,7 @@ import Invitados from './pages/Invitados'
 import Invitacion from './pages/Invitacion'
 import Avisos, { contarAvisos } from './pages/Avisos'
 import Damas from './pages/Damas'
+import Compras from './pages/Compras'
 import DamasLink from './pages/DamasLink'
 
 const PESTANAS = [
@@ -21,6 +22,7 @@ const PESTANAS = [
   { id: 'invitados', label: 'Invitados', C: Invitados },
   { id: 'avisos', label: 'Avisos', C: Avisos },
   { id: 'damas', label: 'Bridesmaids', C: Damas, oculta: true },
+  { id: 'compras', label: 'Compras', C: Compras, oculta: true },
 ]
 
 function usePestana() {

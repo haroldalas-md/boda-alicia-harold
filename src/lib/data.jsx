@@ -14,6 +14,8 @@ const TABLAS = {
   damas: { order: 'orden', ascending: true },
   damas_fotos: { order: 'orden', ascending: true },
   vestidos: { order: 'orden', ascending: true },
+  listas_compra: { order: 'orden', ascending: true },
+  compras_items: { order: 'created_at', ascending: true },
   actividad: { order: 'updated_at', ascending: false, limit: 80 },
   actividad_vista: { order: 'nombre', ascending: true },
 }

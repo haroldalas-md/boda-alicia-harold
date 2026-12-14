@@ -563,3 +563,27 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--celeste); b
 .pp-barras span.llena { background: var(--p-osc); }
 .pp-cita, .dm-tarjeta { border-color: color-mix(in srgb, var(--principal, #CAD2DB) 40%, #fff); }
 .pp-polaroid { box-shadow: 0 18px 46px color-mix(in srgb, var(--p-osc) 28%, transparent); }
+
+/* Compras */
+.cp-emojis { display: flex; flex-wrap: wrap; gap: 6px; }
+.cp-emojis button { width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--linea); background: #fff; font-size: 1.3rem; }
+.cp-emojis button.activo { border-color: var(--azul); box-shadow: 0 0 0 2px var(--celeste); }
+.cp-lista { cursor: pointer; }
+.cp-lista b { white-space: nowrap; }
+.cp-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.cp-items li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; background: #fff; border-radius: 14px; padding: 8px 10px; box-shadow: var(--sombra); }
+.cp-items li.comprado { opacity: .55; }
+.cp-items li.comprado .cp-texto b { text-decoration: line-through; }
+.cp-check { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--celeste); background: #fff; color: #fff; font-weight: 700; font-size: .85rem; padding: 0; }
+.comprado .cp-check { background: var(--verde); border-color: var(--verde); }
+.cp-item { display: flex; align-items: center; gap: 10px; border: 0; background: none; padding: 0; text-align: left; min-width: 0; }
+.cp-foto { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; flex: none; font-size: 1.2rem; display: grid; place-items: center; }
+.cp-texto { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.cp-texto b { font-size: .92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp-texto small { color: var(--gris); font-size: .78rem; }
+.cp-nota { font-style: italic; }
+.cp-sub { font-weight: 700; white-space: nowrap; }
+.cp-abrir { color: var(--azul); text-decoration: none; font-size: 1.1rem; padding: 4px; }
+.cp-foto-grande { width: 100%; max-height: 40vh; object-fit: contain; border-radius: 14px; background: #fff; }
+.cp-total-item { display: flex; justify-content: space-between; align-items: baseline; background: var(--celeste-suave); border-radius: 12px; padding: 10px 14px; }
+.cp-total-item b { font-size: 1.3rem; color: var(--azul-osc); }

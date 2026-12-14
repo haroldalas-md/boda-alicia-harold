@@ -7,6 +7,7 @@ import { Barra, Img } from '../components/ui'
 import { supabase } from '../lib/supabase'
 import { subirArchivo } from '../lib/files'
 import { TarjetaDamas } from './Damas'
+import { TarjetaCompras } from './Compras'
 
 function Portada() {
   const [path, setPath] = useState(null)
@@ -110,6 +111,8 @@ export default function Inicio({ ir }) {
       <Versiculo yo={d.yo} />
 
       <TarjetaDamas ir={ir} />
+
+      <TarjetaCompras ir={ir} />
 
       {d.yo === 'Alicia' ? <ParaAlicia d={d} ir={ir} /> : (
         <section className="tarjeta" onClick={() => ir('tareas')}>
