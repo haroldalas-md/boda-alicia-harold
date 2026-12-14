@@ -10,6 +10,8 @@ import Dinero from './pages/Dinero'
 import Invitados from './pages/Invitados'
 import Invitacion from './pages/Invitacion'
 import Avisos, { contarAvisos } from './pages/Avisos'
+import Damas from './pages/Damas'
+import DamasLink from './pages/DamasLink'
 
 const PESTANAS = [
   { id: 'inicio', label: 'Inicio', C: Inicio },
@@ -18,6 +20,7 @@ const PESTANAS = [
   { id: 'dinero', label: 'Dinero', C: Dinero },
   { id: 'invitados', label: 'Invitados', C: Invitados },
   { id: 'avisos', label: 'Avisos', C: Avisos },
+  { id: 'damas', label: 'Bridesmaids', C: Damas, oculta: true },
 ]
 
 function usePestana() {
@@ -45,7 +48,7 @@ function Contenido() {
         {cargando ? <div className="cargando">Cargando…</div> : <Actual ir={ir} />}
       </main>
       <nav className="nav">
-        {PESTANAS.map((x) => (
+        {PESTANAS.filter((x) => !x.oculta).map((x) => (
           <button key={x.id} className={pestana === x.id ? 'activo' : ''} onClick={() => ir(x.id)}>
             <span className="nav-icono">
               <Icono nombre={x.id} />
@@ -62,6 +65,8 @@ function Contenido() {
 export default function App() {
   const ruta = window.location.pathname.match(/^\/i\/([0-9a-f-]{36})\/?$/i)
   if (ruta) return configurado ? <Invitacion token={ruta[1]} /> : null
+  const damas = window.location.pathname.match(/^\/d\/([0-9a-f-]{36})\/?$/i)
+  if (damas) return configurado ? <DamasLink token={damas[1]} /> : null
   return <AppPrivada />
 }
 

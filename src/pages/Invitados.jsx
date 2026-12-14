@@ -28,7 +28,7 @@ const cupos = (i) => i.adultos + i.ninos
 const suma = (lista, f) => lista.reduce((s, x) => s + f(x), 0)
 const lugares = (n) => `${n} ${n === 1 ? 'lugar' : 'lugares'}`
 
-function useAjustes() {
+export function useAjustes() {
   const d = useDatos()
   const mapa = useMemo(() => Object.fromEntries(d.ajustes.map((a) => [a.clave, a.valor])), [d.ajustes])
   async function guardar(cambios) {
@@ -42,7 +42,7 @@ function useAjustes() {
 
 const linkDe = (i) => `${window.location.origin}/i/${i.token}`
 
-function numeroWhatsApp(tel) {
+export function numeroWhatsApp(tel) {
   const n = (tel || '').replace(/\D/g, '')
   if (!n) return ''
   return n.length === 8 ? `503${n}` : n

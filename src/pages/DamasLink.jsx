@@ -1,0 +1,155 @@
+import { useEffect, useState } from 'react'
+import { supabase } from '../lib/supabase'
+import { FECHA_BODA, diasHasta } from '../lib/format'
+
+// Texto oscuro o claro según qué tan claro es el color
+function tinta(hex) {
+  const n = parseInt(hex.slice(1), 16)
+  const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255
+  return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#3B3A36' : '#ffffff'
+}
+
+// Fondo de acuarela hecho con los colores de la paleta
+function fondoAcuarela(paleta) {
+  const pos = ['12% 8%', '88% 14%', '6% 52%', '94% 58%', '20% 96%', '80% 92%']
+  const capas = paleta.slice(0, 6).map((c, i) => `radial-gradient(circle at ${pos[i]}, ${c.hex}A6 0, ${c.hex}00 46%)`)
+  return [...capas, '#FBF8F4'].join(',')
+}
+
+function Muestra({ c, grande, mio }) {
+  const [copiado, setCopiado] = useState(false)
+  async function copiar() {
+    try {
+      await navigator.clipboard.writeText(c.pantone ? `${c.nombre} · Pantone ${c.pantone} · ${c.hex}` : `${c.nombre} · ${c.hex}`)
+      setCopiado(true); setTimeout(() => setCopiado(false), 1500)
+    } catch { /* sin portapapeles */ }
+  }
+  return (
+    <button className={`dm-muestra ${grande ? 'grande' : ''} ${mio ? 'mio' : ''}`} onClick={copiar} aria-label={`Copiar ${c.nombre}`}>
+      <span className="dm-papel" style={{ background: c.hex, color: tinta(c.hex) }}>
+        {mio && <em>Tu color 💐</em>}
+      </span>
+      <span className="dm-nombre">{c.nombre}</span>
+      {c.pantone && <span className="dm-pantone">Pantone {c.pantone}</span>}
+      <span className="dm-hex">{copiado ? '✓ Copiado' : c.hex}</span>
+      {c.nota && <span className="dm-nota">{c.nota}</span>}
+    </button>
+  )
+}
+
+/** Página que ven las bridesmaids. `datos` permite verla como vista previa desde la app. */
+export default function DamasLink({ token, datos, onCerrar }) {
+  const [v, setV] = useState(datos ?? undefined)
+
+  useEffect(() => {
+    if (datos) { setV(datos); return }
+    supabase.rpc('damas_obtener', { p_token: token }).then(({ data, error }) => setV(error ? null : data))
+  }, [token, datos])
+
+  if (v === undefined) return <div className="dm centro"><p className="dm-cargando">Abriendo…</p></div>
+  if (v === null) return (
+    <div className="dm centro">
+      <div className="dm-flor">💐</div>
+      <p>No encontramos este enlace. Revisa que esté completo o escríbele a Alicia.</p>
+    </div>
+  )
+
+  const paleta = v.paleta || []
+  const principal = paleta.find((c) => c.rol === 'principal')
+  const secundarios = paleta.filter((c) => c.rol !== 'principal')
+  const cfg = v.config || {}
+  const nombre = (v.nombre || '').split(' ')[0]
+  const dias = diasHasta(FECHA_BODA)
+  const porId = Object.fromEntries(paleta.map((c) => [c.id, c]))
+  const lineas = (t) => (t || '').split('\n').map((x) => x.trim()).filter(Boolean)
+  const si = lineas(cfg.damas_si)
+  const no = lineas(cfg.damas_no)
+
+  return (
+    <div className="dm" style={{ background: fondoAcuarela(paleta) }}>
+      {onCerrar && <button className="dm-cerrar" onClick={onCerrar}>✕ Cerrar vista previa</button>}
+
+      <header className="dm-hero">
+        <p className="dm-caps aparece d1">{v.rol === 'Maid of honor' ? 'Maid of honor' : 'Bridesmaids'}</p>
+        <h1 className="aparece d2">Hola, {nombre}</h1>
+        <div className="dm-cinta aparece d3">
+          {paleta.slice(0, 6).map((c) => <span key={c.id} style={{ background: c.hex }} />)}
+        </div>
+        <p className="dm-sub aparece d3">Alicia &amp; Harold · 24 · 04 · 2027</p>
+        <p className="dm-dias aparece d4"><b>{dias}</b> días para el gran día</p>
+      </header>
+
+      <main className="dm-cuerpo">
+        {cfg.damas_bienvenida && (
+          <section className="dm-tarjeta dm-carta aparece d4">
+            {lineas(cfg.damas_bienvenida).map((l, i) => <p key={i}>{l}</p>)}
+          </section>
+        )}
+
+        {v.color_id && porId[v.color_id] && (
+          <section className="dm-tarjeta dm-tuyo aparece d5" style={{ background: porId[v.color_id].hex, color: tinta(porId[v.color_id].hex) }}>
+            <p className="dm-caps">Tu color</p>
+            <h2>{porId[v.color_id].nombre}</h2>
+            {porId[v.color_id].pantone && <p>Pantone {porId[v.color_id].pantone}</p>}
+          </section>
+        )}
+
+        <section className="dm-tarjeta">
+          <h2>Nuestros colores</h2>
+          {principal && (
+            <>
+              <p className="dm-caps oscuro">Color principal</p>
+              <Muestra c={principal} grande mio={principal.id === v.color_id} />
+            </>
+          )}
+          {secundarios.length > 0 && (
+            <>
+              <p className="dm-caps oscuro">Colores que lo acompañan</p>
+              <div className="dm-grid">
+                {secundarios.map((c) => <Muestra key={c.id} c={c} mio={c.id === v.color_id} />)}
+              </div>
+            </>
+          )}
+          <p className="dm-ayuda">Toca un color para copiar su Pantone y llevarlo a la tienda o a la costurera.</p>
+        </section>
+
+        {(si.length > 0 || no.length > 0) && (
+          <section className="dm-tarjeta">
+            <h2>Para inspirarnos</h2>
+            <div className="dm-sino">
+              {si.length > 0 && (
+                <div>
+                  <p className="dm-caps oscuro">Sí ✨</p>
+                  <ul>{si.map((x, i) => <li key={i}>{x}</li>)}</ul>
+                </div>
+              )}
+              {no.length > 0 && (
+                <div>
+                  <p className="dm-caps oscuro">Mejor no</p>
+                  <ul>{no.map((x, i) => <li key={i}>{x}</li>)}</ul>
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+
+        {(v.grupo || []).length > 1 && (
+          <section className="dm-tarjeta">
+            <h2>Las chicas</h2>
+            <ul className="dm-grupo">
+              {v.grupo.map((g, i) => (
+                <li key={i}>
+                  <span className="dm-punto" style={{ background: porId[g.color_id]?.hex || '#E8E2DA' }} />
+                  <span>{g.nombre}</span>
+                  {g.rol === 'Maid of honor' && <small>Maid of honor</small>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <p className="dm-pie">Con cariño,<span>Alicia</span></p>
+      </main>
+    </div>
+  )
+}

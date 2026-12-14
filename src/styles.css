@@ -319,3 +319,75 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--celeste); b
 .opinion-img { width: 76px; height: 96px; object-fit: cover; border-radius: 10px; flex: none; }
 .opinion-cuerpo { flex: 1; display: flex; flex-direction: column; gap: 6px; }
 .opinion-cuerpo .acciones .btn { padding: 10px 8px; font-size: .88rem; }
+
+/* ===== Bridesmaids: página que ven ellas (/d/…) ===== */
+.dm { --serif: 'Cormorant Garamond', Georgia, serif; --caps: 'Montserrat', 'Nunito Sans', sans-serif; --tinta-dm: #3B3A36;
+  min-height: 100svh; color: var(--tinta-dm); background-color: #FBF8F4; background-attachment: fixed; }
+.dm.centro { display: grid; place-items: center; text-align: center; padding: 24px; }
+.dm-cargando { font-family: var(--serif); font-style: italic; font-size: 1.4rem; color: #8A857C; }
+.dm-flor { font-size: 3rem; }
+.dm-hero { text-align: center; padding: calc(env(safe-area-inset-top) + 64px) 20px 30px; }
+.dm-caps { font-family: var(--caps); font-weight: 500; letter-spacing: .34em; text-transform: uppercase; font-size: .74rem; margin: 0; }
+.dm-caps.oscuro { color: #8A857C; margin-top: 6px; }
+.dm-hero h1 { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(3rem, 14vw, 4.6rem); line-height: 1.05; margin: 12px 0 18px; }
+.dm-cinta { display: flex; justify-content: center; gap: 6px; margin: 0 auto 16px; }
+.dm-cinta span { width: 26px; height: 40px; border-radius: 4px; box-shadow: 0 2px 8px rgba(60,50,40,.12); }
+.dm-sub { font-family: var(--serif); font-size: 1.2rem; letter-spacing: .06em; margin: 0; }
+.dm-dias { font-family: var(--caps); font-size: .78rem; letter-spacing: .12em; color: #8A857C; margin: 8px 0 0; }
+.dm-dias b { font-family: var(--serif); font-size: 1.4rem; font-weight: 600; color: var(--tinta-dm); letter-spacing: 0; }
+.dm-cuerpo { max-width: 560px; margin: 0 auto; padding: 0 16px calc(env(safe-area-inset-bottom) + 48px); display: flex; flex-direction: column; gap: 18px; }
+.dm-tarjeta { background: rgba(255,255,255,.82); backdrop-filter: blur(6px); border-radius: 24px; padding: 24px 20px; box-shadow: 0 8px 28px rgba(80,60,40,.08);
+  display: flex; flex-direction: column; gap: 12px; }
+.dm-tarjeta h2 { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 2rem; text-align: center; }
+.dm-tarjeta p { margin: 0; }
+.dm-carta { font-family: var(--serif); font-size: 1.3rem; line-height: 1.45; text-align: center; }
+.dm-carta p + p { margin-top: 8px; }
+.dm-tuyo { text-align: center; align-items: center; }
+.dm-tuyo h2 { font-size: 2.6rem; }
+.dm-muestra { border: 0; background: none; padding: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; color: inherit; cursor: pointer; }
+.dm-papel { width: 100%; aspect-ratio: 3 / 4; border-radius: 6px; display: flex; align-items: flex-end; padding: 10px; margin-bottom: 6px;
+  box-shadow: 0 4px 14px rgba(60,50,40,.12); background-image: linear-gradient(135deg, rgba(255,255,255,.18), rgba(0,0,0,.04)); transition: transform .2s; }
+.dm-muestra:active .dm-papel { transform: scale(.97); }
+.dm-muestra.grande .dm-papel { aspect-ratio: 16 / 9; }
+.dm-muestra.mio .dm-papel { outline: 3px solid #fff; outline-offset: -8px; }
+.dm-papel em { font-family: var(--caps); font-style: normal; font-size: .6rem; white-space: nowrap; letter-spacing: .18em; text-transform: uppercase; }
+.dm-nombre { font-family: var(--serif); font-size: 1.3rem; font-weight: 600; }
+.dm-muestra.grande .dm-nombre { font-size: 1.7rem; }
+.dm-pantone { font-size: .8rem; color: #6E695F; }
+.dm-hex { font-family: var(--caps); font-size: .68rem; letter-spacing: .12em; color: #9A948A; }
+.dm-nota { font-size: .82rem; font-style: italic; color: #6E695F; }
+.dm-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 10px; }
+@media (max-width: 360px) { .dm-grid { grid-template-columns: repeat(2, 1fr); } }
+.dm-ayuda { font-size: .82rem; color: #8A857C; text-align: center; }
+.dm-sino { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.dm-sino ul { margin: 6px 0 0; padding-left: 18px; }
+.dm-sino li { margin: 3px 0; }
+.dm-grupo { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.dm-grupo li { display: flex; align-items: center; gap: 8px; font-family: var(--serif); font-size: 1.2rem; }
+.dm-grupo small { font-family: var(--caps); font-size: .6rem; letter-spacing: .1em; text-transform: uppercase; color: #8A857C; }
+.dm-punto { width: 16px; height: 16px; border-radius: 50%; flex: none; display: inline-block; box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); }
+.dm-punto.grande { width: 30px; height: 30px; }
+.dm-pie { text-align: center; font-family: var(--serif); font-size: 1.1rem; color: #8A857C; margin: 6px 0 0; display: flex; flex-direction: column; }
+.dm-pie span { font-style: italic; font-size: 2.2rem; color: var(--tinta-dm); }
+.dm-cerrar { position: sticky; top: calc(env(safe-area-inset-top) + 8px); margin: 8px auto 0; display: block; z-index: 5; border: 0; border-radius: 99px;
+  padding: 8px 14px; background: rgba(59,58,54,.85); color: #fff; font-weight: 700; font-size: .85rem; }
+
+/* ===== Bridesmaids: pantalla de Alicia ===== */
+.dm-previa { position: fixed; inset: 0; z-index: 60; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.dm-cinta-app { display: flex; height: 34px; border-radius: 10px; overflow: hidden; }
+.dm-cinta-app span { flex: 1; }
+.dm-lista { list-style: none; margin: 0; padding: 0; }
+.dm-lista button, .dm-chica-fila { width: 100%; display: flex; align-items: center; gap: 12px; border: 0; background: none; padding: 9px 0; text-align: left; }
+.dm-lista li + li { border-top: 1px solid var(--linea); }
+.dm-ficha { width: 42px; height: 54px; border-radius: 6px; flex: none; box-shadow: 0 2px 6px rgba(0,0,0,.1); }
+.dm-lista-texto { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.dm-lista-texto small { color: var(--gris); font-size: .8rem; }
+.dm-chica { border-top: 1px solid var(--linea); padding-top: 6px; display: flex; flex-direction: column; gap: 8px; }
+.dm-acciones { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 8px; }
+.dm-acciones .btn { padding: 10px 6px; font-size: .86rem; }
+.dm-recorte { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; }
+.dm-editor-muestra { height: 90px; border-radius: 14px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); }
+.dm-picker { height: 48px; padding: 4px !important; }
+.dm-elegir { display: flex; flex-wrap: wrap; gap: 8px; }
+.dm-op { display: flex; align-items: center; gap: 6px; border: 1px solid var(--linea); background: #fff; border-radius: 99px; padding: 7px 12px; font-size: .88rem; font-weight: 600; }
+.dm-op.activo { border-color: var(--azul); box-shadow: 0 0 0 2px var(--celeste); }

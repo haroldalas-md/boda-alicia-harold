@@ -10,6 +10,8 @@ const TABLAS = {
   ahorro_movimientos: { order: 'fecha', ascending: false },
   invitados: { order: 'nombre', ascending: true },
   ajustes: { order: 'clave', ascending: true },
+  paleta: { order: 'orden', ascending: true },
+  damas: { order: 'orden', ascending: true },
   actividad: { order: 'updated_at', ascending: false, limit: 80 },
   actividad_vista: { order: 'nombre', ascending: true },
 }
