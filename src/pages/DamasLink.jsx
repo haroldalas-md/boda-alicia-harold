@@ -6,6 +6,7 @@ import DamasPropuesta from './DamasPropuesta'
 import VistaCarta from './DamasCarta'
 import { MuroVestidos } from './Vestidos'
 import { AgendaDamas, Celebracion, ChecklistDamas } from './DamasExtras'
+import Hortensia, { HortensiasSeparador } from '../components/Hortensia'
 
 // Texto oscuro o claro según qué tan claro es el color
 function tinta(hex) {
@@ -83,6 +84,8 @@ export default function DamasLink({ token, datos, onCerrar }) {
   const paleta = v.paleta || []
   const principal = paleta.find((c) => c.rol === 'principal')
   const secundarios = paleta.filter((c) => c.rol !== 'principal')
+  const azul = principal?.hex || '#9BB3CF'
+  const salvia = paleta.find((c) => /salvia|sage|verde/i.test(c.nombre))?.hex || '#9CAF88'
   const cfg = v.config || {}
   const nombre = (v.nombre || '').split(' ')[0]
   const dias = diasHasta(FECHA_BODA)
@@ -96,6 +99,8 @@ export default function DamasLink({ token, datos, onCerrar }) {
       {onCerrar && <button className="dm-cerrar" onClick={onCerrar}>✕ Cerrar vista previa</button>}
 
       <header className="dm-hero">
+        <Hortensia color={azul} hoja={salvia} semilla={2} className="hz-esq hz-izq" />
+        <Hortensia color={azul} hoja={salvia} semilla={6} className="hz-esq hz-der" />
         <p className="dm-caps aparece d1">{v.rol === 'Maid of honor' ? 'Maid of honor' : 'Bridesmaids'}</p>
         <h1 className="aparece d2">Hola, {nombre}</h1>
         <div className="dm-cinta aparece d3">
@@ -203,6 +208,7 @@ export default function DamasLink({ token, datos, onCerrar }) {
           </section>
         )}
 
+        <HortensiasSeparador color={azul} hoja={salvia} />
         <p className="dm-pie">Con cariño,<span>Alicia</span></p>
       </main>
       {verFiesta && <Celebracion v={v} cfg={cfg} paleta={paleta} onEntrar={entrar} />}

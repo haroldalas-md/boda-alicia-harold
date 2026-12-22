@@ -696,3 +696,24 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--celeste); b
 .ck-puntos { display: inline-flex; gap: 3px; }
 .ck-puntos i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid; display: inline-block; }
 .ck-nueva { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 8px; }
+
+/* ---- Hortensias, la flor de la boda ---- */
+.hortensia { display: block; overflow: visible; }
+.dm { overflow-x: hidden; }
+.dm-hero, .ce-contenido { position: relative; }
+.hz-esq { position: absolute; width: 150px; pointer-events: none; z-index: 0; filter: drop-shadow(0 8px 14px rgba(47,69,102,.12)); }
+.hz-izq { top: calc(env(safe-area-inset-top) - 34px); left: -38px; width: 170px; transform: rotate(160deg); }
+.hz-der { top: calc(env(safe-area-inset-top) + 18px); right: -40px; width: 140px; transform: rotate(-150deg); }
+.dm-hero > :not(.hz-esq), .ce-contenido > :not(.hz-esq) { position: relative; z-index: 1; }
+.ce-contenido .hz-izq { width: 130px; }
+.ce-contenido .hz-der { width: 110px; }
+.hortensia-sep { display: flex; justify-content: center; align-items: flex-end; margin: 10px 0 -6px; }
+.hortensia-sep .hortensia { width: 62px; }
+.hortensia-sep .hortensia:nth-child(2) { width: 84px; margin: 0 -14px; position: relative; z-index: 1; }
+.pp-hz { width: 112px; margin-bottom: 4px; filter: drop-shadow(0 8px 16px rgba(47,69,102,.16)); }
+.pp-polaroid { position: relative; overflow: visible; }
+.pp-hz-foto { position: absolute; width: 78px; right: -26px; bottom: -22px; transform: rotate(-12deg); filter: drop-shadow(0 6px 10px rgba(47,69,102,.2)); }
+.pp-hz-trio { display: flex; justify-content: center; align-items: flex-end; margin-top: 8px; }
+.pp-hz-trio .hortensia { width: 48px; }
+.pp-hz-trio .hortensia:nth-child(2) { width: 64px; margin: 0 -10px; position: relative; z-index: 1; }
+@media (min-width: 700px) { .hz-izq { width: 200px; left: -30px; } .hz-der { width: 170px; right: -30px; } }

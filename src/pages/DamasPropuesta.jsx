@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { urlFotoDama } from '../lib/files'
+import Hortensia from '../components/Hortensia'
 
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado']
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
@@ -39,6 +40,8 @@ export default function DamasPropuesta({ v, token, previa }) {
   const [i, setI] = useState(0)
   const [confirmo, setConfirmo] = useState(v.confirmo_en)
   const paso = pasos[i]
+  const azul = paleta[0] || '#9BB3CF'
+  const salvia = '#9CAF88'
 
   // Precargar fotos
   useEffect(() => { (v.fotos || []).forEach((f) => { const im = new Image(); im.src = urlFotoDama(f.path) }) }, [v.fotos])
@@ -69,7 +72,7 @@ export default function DamasPropuesta({ v, token, previa }) {
 
       {paso.tipo === 'inicio' && (
         <div className="pp-centro" key="inicio">
-          <p className="pp-brillo aparece d1">✧ ˚ ♡ ˚ ✧</p>
+          <Hortensia color={azul} hoja={salvia} semilla={4} className="pp-hz aparece d1" />
           <p className="pp-caps aparece d1">para ti</p>
           <h1 className="aparece d2">{nombre}</h1>
           <div className="pp-cinta aparece d3">{paleta.slice(0, 6).map((h, k) => <span key={k} style={{ background: h }} />)}</div>
@@ -89,6 +92,7 @@ export default function DamasPropuesta({ v, token, previa }) {
         <div className="pp-centro" key={`f${i}`}>
           <figure className="pp-polaroid entra">
             <div className="pp-marco"><img src={urlFotoDama(paso.path)} alt="" /></div>
+            <Hortensia color={azul} hoja={salvia} semilla={i} className="pp-hz-foto" />
             {paso.pie && <figcaption>{paso.pie}</figcaption>}
           </figure>
         </div>
@@ -111,6 +115,11 @@ export default function DamasPropuesta({ v, token, previa }) {
             <button className="pp-boton entra" onClick={(e) => { e.stopPropagation(); confirmar() }}>¡ahí estaré! ♡</button>
           )}
           <button className="pp-otra" onClick={(e) => { e.stopPropagation(); setI(0) }}>↺ Ver otra vez</button>
+          <div className="pp-hz-trio" aria-hidden>
+            <Hortensia color={azul} hoja={salvia} semilla={8} hojas={false} />
+            <Hortensia color={azul} hoja={salvia} semilla={3} />
+            <Hortensia color={azul} hoja={salvia} semilla={12} hojas={false} />
+          </div>
           <p className="pp-firma">con amor,<span>Alicia</span></p>
         </div>
       )}

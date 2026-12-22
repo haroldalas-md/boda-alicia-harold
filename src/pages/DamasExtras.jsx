@@ -6,6 +6,7 @@ import { useDatos } from '../lib/data'
 import { Campo, Sheet } from '../components/ui'
 import { Tarjeta } from './DamasTarjeta'
 import { fechaBonita } from './DamasPropuesta'
+import Hortensia from '../components/Hortensia'
 
 const hoyISO = () => {
   const d = new Date()
@@ -38,6 +39,8 @@ export function Celebracion({ v, cfg, paleta, onEntrar }) {
         ))}
       </div>
       <div className="ce-contenido">
+        <Hortensia color={principal || '#9BB3CF'} semilla={2} className="hz-esq hz-izq" />
+        <Hortensia color={principal || '#9BB3CF'} semilla={6} className="hz-esq hz-der" />
         <p className="ce-caps ce-a1">¡dijiste que sí!</p>
         <h1 className="ce-a2">Bienvenida al equipo, {nombre} 💙</h1>
         <p className="ce-sub ce-a3">{cfg.damas_si_texto || 'Gracias por caminar conmigo hacia el día más especial de mi vida. Aquí vas a encontrar todo lo que necesitas.'}</p>
