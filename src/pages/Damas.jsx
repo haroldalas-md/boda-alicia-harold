@@ -6,7 +6,7 @@ import DamasLink from './DamasLink'
 import Cortejo from './Cortejo'
 import Vestidos from './Vestidos'
 import VistaCarta, { Carta, LETRAS } from './DamasCarta'
-import VistaTarjeta from './DamasTarjeta'
+import VistaImpresa, { ElegirFotosImpresa } from './DamasImpresa'
 import { AdminAgenda, AdminChecklist } from './DamasExtras'
 import { subirFotoDama, urlFotoDama } from '../lib/files'
 import { supabase } from '../lib/supabase'
@@ -136,13 +136,14 @@ function EditarDama({ dama, paleta, total, onCerrar, onPrevia }) {
   const d = useDatos()
   const [f, setF] = useState(() => ({
     nombre: '', telefono: '', rol: 'Bridesmaid', color_id: null, etapa: 'propuesta',
-    reunion_fecha: '', reunion_hora: '', reunion_lugar: '', carta: '',
+    reunion_fecha: '', reunion_hora: '', reunion_lugar: '', carta: '', impresa_texto: '', impresa_fotos: [],
     ...(dama ?? {}),
     mensajes: dama?.mensajes?.length ? dama.mensajes : [''],
   }))
   const [msg, setMsg] = useState(null)
   const [guardada, setGuardada] = useState(dama)
   const [copiado, setCopiado] = useState(false)
+  const [imprimir, setImprimir] = useState(false)
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }))
   const setMsgN = (n) => (e) => setF((x) => ({ ...x, mensajes: x.mensajes.map((m, k) => (k === n ? e.target.value : m)) }))
 
@@ -153,6 +154,8 @@ function EditarDama({ dama, paleta, total, onCerrar, onPrevia }) {
       mensajes: f.mensajes.map((m) => m.trim()).filter(Boolean),
       reunion_fecha: f.reunion_fecha || null, reunion_hora: f.reunion_hora?.trim() || null, reunion_lugar: f.reunion_lugar?.trim() || null,
       carta: f.carta?.trim() || null,
+      impresa_texto: f.impresa_texto?.trim() || null,
+      impresa_fotos: f.impresa_fotos || [],
       ...(f.etapa === 'dama' && !guardada?.si_en ? { si_en: new Date().toISOString() } : {}),
     }
     try {
@@ -222,6 +225,21 @@ function EditarDama({ dama, paleta, total, onCerrar, onPrevia }) {
       </div>
       <Campo label="Lugar"><input value={f.reunion_lugar ?? ''} onChange={set('reunion_lugar')} placeholder="Ej. Café en la Zona Rosa" /></Campo>
 
+      <h3 className="dm-sub-admin">🖨️ Invitación impresa (¿quieres ser mi bridesmaid?)</h3>
+      <p className="ayuda">La que le darás en persona. Aquí va lo personal de ella; el diseño lo eliges al imprimir.</p>
+      <Campo label="Carta para ella">
+        <textarea rows={7} value={f.impresa_texto ?? ''} onChange={set('impresa_texto')}
+          placeholder={'Ej. Desde que nos conocimos en el colegio has estado en cada momento importante de mi vida…\n\nNo me imagino este día sin ti a mi lado.'} />
+      </Campo>
+      <Campo label="Fotos para la tira">
+        {guardada?.id
+          ? <ElegirFotosImpresa dama={{ ...guardada, impresa_fotos: f.impresa_fotos }} fotos={d.damas_fotos.filter((x) => x.dama_id === guardada.id)}
+              onCambio={(ids) => setF((x) => ({ ...x, impresa_fotos: ids }))} />
+          : <p className="ayuda">Guárdala primero para poder elegir fotos.</p>}
+      </Campo>
+      {guardada?.id && <button className="btn secundario" onClick={async () => { const x = await guardar(false); if (x) setImprimir(true) }}>👀 Ver e imprimir</button>}
+      {imprimir && <VistaImpresa damas={[{ ...guardada, ...f }]} todasLasFotos={d.damas_fotos} paleta={paleta} onCerrar={() => setImprimir(false)} />}
+
       <h3 className="dm-sub-admin">💐 Cuando ya sea bridesmaid</h3>
       <Campo label="Papel">
         <Chips valor={f.rol} onCambio={(v) => setF((x) => ({ ...x, rol: v }))} opciones={ROLES.map((r) => ({ valor: r, label: r }))} />
@@ -236,7 +254,7 @@ function EditarDama({ dama, paleta, total, onCerrar, onPrevia }) {
           ))}
         </div>
       </Campo>
-      <Campo label="Unas palabras solo para ella en su carta (opcional)">
+      <Campo label="Unas palabras para ella en la hoja de detalles de la boda (opcional)">
         <textarea rows={3} value={f.carta ?? ''} onChange={set('carta')} />
       </Campo>
 
@@ -288,7 +306,7 @@ function EstiloCarta({ paleta, onCerrar }) {
   const ejemplo = d.damas.find((x) => x.etapa === 'dama') || d.damas[0] || { nombre: 'Sofía' }
   const fondos = ['#FFFFFF', '#FBF8F4', ...paleta.map((c) => c.hex)]
   return (
-    <Sheet abierto onCerrar={onCerrar} titulo="Estilo de la carta">
+    <Sheet abierto onCerrar={onCerrar} titulo="Hoja de detalles de la boda">
       <div className="carta-mini"><Carta dama={ejemplo} cfg={{ ...cfg, ...f }} paleta={paleta} /></div>
       <Campo label="Letra"><Chips valor={f.carta_letra || 'clasica'} onCambio={(v) => setF((x) => ({ ...x, carta_letra: v }))} opciones={LETRAS} /></Campo>
       <Campo label="Color del papel">
@@ -435,7 +453,7 @@ export default function Damas({ ir }) {
 
       <div className="acciones">
         <button className="btn secundario" onClick={() => setReunion(true)}>📍 Reunión</button>
-        <button className="btn secundario" onClick={() => setEstilo(true)}>💌 Estilo de carta</button>
+        <button className="btn secundario" onClick={() => setEstilo(true)}>📄 Hoja de detalles</button>
       </div>
 
       <section className="tarjeta" onClick={() => setMensaje(true)}>
@@ -451,6 +469,9 @@ export default function Damas({ ir }) {
           <h3>Las chicas</h3>
           <button className="enlace" onClick={() => setDama({})}>＋ Agregar</button>
         </div>
+        {d.damas.length > 1 && (
+          <button className="btn secundario" onClick={() => setTarjeta([...d.damas])}>🖨️ Imprimir las invitaciones de todas</button>
+        )}
         {!d.damas.length && <Vacio emoji="💐" texto="Agrega a tus bridesmaids para enviarles su enlace." />}
         {d.damas.map((x) => {
           const c = paleta.find((p) => p.id === x.color_id)
@@ -467,8 +488,8 @@ export default function Damas({ ir }) {
                 <a className="btn" href={enlaceWA(x)} target="_blank" rel="noreferrer">WhatsApp</a>
                 <button className="btn secundario" onClick={() => copiar(x)}>{copiado === x.id ? '✓ Copiado' : '🔗 Link'}</button>
                 <button className="btn secundario" onClick={() => verPrevia(x)}>👀 Ver</button>
-                <button className="btn secundario" onClick={() => setCarta(x)}>🖨️ Carta</button>
-                <button className="btn secundario" onClick={() => setTarjeta(x)}>💍 Propuesta</button>
+                <button className="btn secundario" onClick={() => setTarjeta([x])}>🖨️ Impresa</button>
+                <button className="btn secundario" onClick={() => setCarta(x)}>📄 Detalles</button>
                 {x.etapa === 'propuesta' && (
                   <button className="btn dm-dijo-si" onClick={() => dijoQueSi(x)}>🎉 ¡Dijo que sí!</button>
                 )}
@@ -487,7 +508,7 @@ export default function Damas({ ir }) {
       {mensaje && <Mensaje onCerrar={() => setMensaje(false)} />}
       {reunion && <Reunion onCerrar={() => setReunion(false)} />}
       {estilo && <EstiloCarta paleta={paleta} onCerrar={() => setEstilo(false)} />}
-      {tarjeta && <VistaTarjeta dama={tarjeta} fotos={d.damas_fotos.filter((f) => f.dama_id === tarjeta.id)} paleta={paleta} onCerrar={() => setTarjeta(null)} />}
+      {tarjeta && <VistaImpresa damas={tarjeta} todasLasFotos={d.damas_fotos} paleta={paleta} onCerrar={() => setTarjeta(null)} />}
       {carta && <VistaCarta dama={carta} cfg={cfg} paleta={paleta} onCerrar={() => setCarta(null)} />}
       {preview && <div className="dm-previa"><DamasLink datos={preview} onCerrar={() => setPreview(null)} /></div>}
     </div>

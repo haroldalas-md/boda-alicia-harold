@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { urlFotoDama } from '../lib/files'
 import Hortensia from '../components/Hortensia'
+import Acuarela from '../components/Acuarela'
 
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado']
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
@@ -13,13 +14,6 @@ export function fechaBonita(iso) {
   return t[0].toUpperCase() + t.slice(1)
 }
 
-function fondo(paleta) {
-  // El principal (celeste) domina; los secundarios solo como toques suaves
-  const [p, ...sec] = paleta
-  const grandes = ['8% 6%', '95% 38%', '20% 78%', '85% 100%'].map((pos) => `radial-gradient(circle at ${pos}, ${p}E6 0, ${p}00 55%)`)
-  const toques = ['88% 6%', '4% 44%', '60% 62%'].map((pos, i) => sec[i] ? `radial-gradient(circle at ${pos}, ${sec[i]}59 0, ${sec[i]}00 24%)` : null).filter(Boolean)
-  return [...toques, ...grandes, `color-mix(in srgb, ${p} 22%, #FBFCFE)`].join(',')
-}
 
 /** Historia tipo "stories": fotos y mensajes de Alicia → invitación a verse en persona */
 export default function DamasPropuesta({ v, token, previa }) {
@@ -61,9 +55,12 @@ export default function DamasPropuesta({ v, token, previa }) {
   }
 
   const r = v.reunion || {}
+  const tinta = `color-mix(in srgb, ${azul} 38%, #3E4E66)`
+  const f = r.fecha ? (() => { const [y, m, d] = r.fecha.split('-').map(Number); return new Date(y, m - 1, d) })() : null
 
   return (
-    <div className="pp" style={{ background: fondo(paleta.length ? paleta : ['#CAD2DB', '#F3CDC4', '#F9D38B']), '--principal': paleta[0] || '#CAD2DB' }} onClick={tocar}>
+    <div className="pp cv" style={{ '--principal': azul, '--tinta-cv': tinta }} onClick={tocar}>
+      <Acuarela color={azul} semilla={5} />
       {i > 0 && (
         <div className="pp-barras">
           {pasos.slice(1).map((_, k) => <span key={k} className={k < i ? 'llena' : ''} />)}
@@ -72,18 +69,17 @@ export default function DamasPropuesta({ v, token, previa }) {
 
       {paso.tipo === 'inicio' && (
         <div className="pp-centro" key="inicio">
-          <Hortensia color={azul} hoja={salvia} semilla={4} className="pp-hz aparece d1" />
-          <p className="pp-caps aparece d1">para ti</p>
-          <h1 className="aparece d2">{nombre}</h1>
-          <div className="pp-cinta aparece d3">{paleta.slice(0, 6).map((h, k) => <span key={k} style={{ background: h }} />)}</div>
-          <p className="pp-sub aparece d3">Te preparé algo con mucho cariño</p>
+          <p className="cv-caps aparece d1">para</p>
+          <h1 className="cv-nombre aparece d2">{nombre}</h1>
+          <p className="cv-sub aparece d3">Te preparé algo con mucho cariño</p>
           <p className="pp-toca aparece d4">toca para empezar ♡</p>
+          <RamoHortensias azul={azul} salvia={salvia} />
         </div>
       )}
 
       {paso.tipo === 'mensaje' && (
         <div className="pp-centro" key={`m${i}`}>
-          <p className="pp-mensaje entra">{paso.texto}</p>
+          <p className="pp-mensaje cv-mensaje entra">{paso.texto}</p>
           <p className="pp-toca suave">toca para seguir ›</p>
         </div>
       )}
@@ -92,37 +88,58 @@ export default function DamasPropuesta({ v, token, previa }) {
         <div className="pp-centro" key={`f${i}`}>
           <figure className="pp-polaroid entra">
             <div className="pp-marco"><img src={urlFotoDama(paso.path)} alt="" /></div>
-            <Hortensia color={azul} hoja={salvia} semilla={i} className="pp-hz-foto" />
             {paso.pie && <figcaption>{paso.pie}</figcaption>}
+            <Hortensia color={azul} hoja={salvia} semilla={i} className="pp-hz-foto" />
           </figure>
         </div>
       )}
 
       {paso.tipo === 'final' && (
-        <div className="pp-centro" key="final">
-          <p className="pp-caps entra">{nombre}</p>
-          <p className="pp-mensaje entra">{r.texto || 'Tengo algo muy especial que preguntarte, y quiero hacerlo en persona. ¿Nos vemos?'}</p>
-          {(r.fecha || r.hora || r.lugar) && (
-            <div className="pp-cita entra">
-              {r.fecha && <p className="pp-fecha">{fechaBonita(r.fecha)}</p>}
-              {r.hora && <p>{r.hora}</p>}
-              {r.lugar && <p className="pp-lugar">{r.lugar}</p>}
+        <div className="pp-centro cv-final" key="final">
+          <p className="cv-caps entra">para</p>
+          <h1 className="cv-nombre chico entra">{nombre}</h1>
+          <p className="cv-texto entra">{r.texto || 'Tengo algo muy especial que preguntarte, y quiero hacerlo en persona.'}</p>
+          <p className="cv-pregunta entra">¿Nos vemos?</p>
+          {f ? (
+            <div className="cv-fecha entra">
+              <p className="cv-mes">{MESES[f.getMonth()]}</p>
+              <div className="cv-fila">
+                <span className="cv-lado">{DIAS[f.getDay()]}</span>
+                <b>{f.getDate()}</b>
+                <span className="cv-lado">{r.hora ? `a las ${r.hora}` : '♡'}</span>
+              </div>
+              <p className="cv-mes">{f.getFullYear()}</p>
+              {r.lugar && <p className="cv-lugar">📍 {r.lugar}</p>}
+            </div>
+          ) : (r.hora || r.lugar) && (
+            <div className="cv-fecha entra">
+              {r.hora && <p className="cv-mes">{r.hora}</p>}
+              {r.lugar && <p className="cv-lugar">📍 {r.lugar}</p>}
             </div>
           )}
           {confirmo ? (
-            <p className="pp-listo entra">¡te espero! ♡</p>
+            <p className="pp-listo cv-listo entra">¡te espero! ♡</p>
           ) : (
-            <button className="pp-boton entra" onClick={(e) => { e.stopPropagation(); confirmar() }}>¡ahí estaré! ♡</button>
+            <button className="cv-boton entra" onClick={(e) => { e.stopPropagation(); confirmar() }}>¡ahí estaré! ♡</button>
           )}
           <button className="pp-otra" onClick={(e) => { e.stopPropagation(); setI(0) }}>↺ Ver otra vez</button>
-          <div className="pp-hz-trio" aria-hidden>
-            <Hortensia color={azul} hoja={salvia} semilla={8} hojas={false} />
-            <Hortensia color={azul} hoja={salvia} semilla={3} />
-            <Hortensia color={azul} hoja={salvia} semilla={12} hojas={false} />
-          </div>
-          <p className="pp-firma">con amor,<span>Alicia</span></p>
+          <p className="cv-firma">con amor, <span>Alicia</span></p>
+          <RamoHortensias azul={azul} salvia={salvia} />
         </div>
       )}
+    </div>
+  )
+}
+
+/** Ramo de hortensias al pie de la pantalla */
+function RamoHortensias({ azul, salvia }) {
+  return (
+    <div className="cv-ramo" aria-hidden>
+      <Hortensia color={azul} hoja={salvia} semilla={9} />
+      <Hortensia color={azul} hoja={salvia} semilla={4} />
+      <Hortensia color={azul} hoja={salvia} semilla={13} />
+      <Hortensia color={azul} hoja={salvia} semilla={2} />
+      <Hortensia color={azul} hoja={salvia} semilla={7} />
     </div>
   )
 }
