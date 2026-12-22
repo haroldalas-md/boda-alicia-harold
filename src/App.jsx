@@ -21,7 +21,7 @@ const PESTANAS = [
   { id: 'dinero', label: 'Dinero', C: Dinero },
   { id: 'invitados', label: 'Invitados', C: Invitados },
   { id: 'avisos', label: 'Avisos', C: Avisos },
-  { id: 'damas', label: 'Bridesmaids', C: Damas, oculta: true },
+  { id: 'damas', label: 'Bridesmaids', corto: 'Brides', C: Damas },
   { id: 'compras', label: 'Compras', C: Compras, oculta: true },
 ]
 
@@ -56,7 +56,7 @@ function Contenido() {
               <Icono nombre={x.id} />
               {x.id === 'avisos' && avisos > 0 && pestana !== 'avisos' && <b className="contador-rojo">{avisos > 9 ? '9+' : avisos}</b>}
             </span>
-            <span>{x.label}</span>
+            <span className={x.corto ? 'nav-largo' : ''}>{x.label}</span>{x.corto && <span className="nav-corto">{x.corto}</span>}
           </button>
         ))}
       </nav>

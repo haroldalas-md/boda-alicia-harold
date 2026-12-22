@@ -3,7 +3,6 @@ import { useDatos } from '../lib/data'
 import { Campo, Chips, Sheet, Vacio } from '../components/ui'
 import { numeroWhatsApp, useAjustes } from './Invitados'
 import DamasLink from './DamasLink'
-import Cortejo from './Cortejo'
 import Vestidos from './Vestidos'
 import VistaCarta, { Carta, LETRAS } from './DamasCarta'
 import VistaImpresa, { ElegirFotosImpresa } from './DamasImpresa'
@@ -244,16 +243,7 @@ function EditarDama({ dama, paleta, total, onCerrar, onPrevia }) {
       <Campo label="Papel">
         <Chips valor={f.rol} onCambio={(v) => setF((x) => ({ ...x, rol: v }))} opciones={ROLES.map((r) => ({ valor: r, label: r }))} />
       </Campo>
-      <Campo label="Su color (opcional)">
-        <div className="dm-elegir">
-          <button className={`dm-op ${!f.color_id ? 'activo' : ''}`} onClick={() => setF((x) => ({ ...x, color_id: null }))}>Sin asignar</button>
-          {paleta.map((c) => (
-            <button key={c.id} className={`dm-op ${f.color_id === c.id ? 'activo' : ''}`} onClick={() => setF((x) => ({ ...x, color_id: c.id }))}>
-              <span className="dm-punto" style={{ background: c.hex }} /> {c.nombre}
-            </button>
-          ))}
-        </div>
-      </Campo>
+      
       <Campo label="Unas palabras para ella en la hoja de detalles de la boda (opcional)">
         <textarea rows={3} value={f.carta ?? ''} onChange={set('carta')} />
       </Campo>
@@ -395,14 +385,6 @@ export default function Damas({ ir }) {
     await d.editar('damas', x.id, { etapa: 'dama', si_en: new Date().toISOString() })
   }
 
-  async function usarPrincipal(a) {
-    const actual = paleta.find((c) => c.rol === 'principal')
-    if (!confirm(`¿Cambiar el color principal a ${a.nombre}?`)) return
-    const fila = { nombre: a.nombre, hex: a.hex, pantone: a.pantone, rol: 'principal' }
-    if (actual) await d.editar('paleta', actual.id, fila)
-    else await d.crear('paleta', { ...fila, orden: 0 })
-  }
-
   function estado(x) {
     if (x.etapa === 'dama') {
       const n = d.damas_hechas.filter((h) => h.dama_id === x.id).length
@@ -418,18 +400,13 @@ export default function Damas({ ir }) {
     <div className="pagina">
       <button className="enlace" onClick={() => ir('inicio')} style={{ alignSelf: 'flex-start' }}>← Inicio</button>
       <h1 className="titulo">Bridesmaids 💐</h1>
-      <p className="ayuda">Aquí defines los colores de la boda y le compartes a cada una su enlace. Lo que cambies aquí lo ven ellas al instante.</p>
+      <p className="ayuda">Aquí defines el color de la boda y le compartes a cada una su enlace. Lo que cambies aquí lo ven ellas al instante.</p>
 
       <section className="tarjeta">
         <div className="fila-entre">
-          <h3>Colores de la boda</h3>
-          <button className="enlace" onClick={() => setColor({})}>＋ Color</button>
+          <h3>Color de la boda</h3>
+          {!paleta.length && <button className="enlace" onClick={() => setColor({})}>＋ Color</button>}
         </div>
-        {paleta.length > 0 && (
-          <div className="dm-cinta-app">
-            {paleta.map((c) => <span key={c.id} style={{ background: c.hex, flex: c.rol === 'principal' ? 2 : 1 }} />)}
-          </div>
-        )}
         <ul className="dm-lista">
           {paleta.map((c) => (
             <li key={c.id}>
@@ -446,8 +423,6 @@ export default function Damas({ ir }) {
         </ul>
         {!paleta.length && <Vacio emoji="🎨" texto="Agrega el primer color de la boda." />}
       </section>
-
-      {paleta.length > 0 && <Cortejo paleta={paleta} onUsarPrincipal={usarPrincipal} />}
 
       <Vestidos paleta={paleta} />
 
@@ -478,10 +453,10 @@ export default function Damas({ ir }) {
           return (
             <div key={x.id} className="dm-chica">
               <button className="dm-chica-fila" onClick={() => setDama(x)}>
-                <span className="dm-punto grande" style={{ background: c?.hex || '#E8E2DA' }} />
+                <span className="dm-punto grande" style={{ background: c?.hex || paleta[0]?.hex || '#8ABAD3' }} />
                 <span className="dm-lista-texto">
                   <b>{x.nombre}</b>
-                  <small>{estado(x)}{c ? ` · ${c.nombre}` : ''}</small>
+                  <small>{estado(x)}</small>
                 </span>
               </button>
               <div className="dm-acciones">
@@ -523,7 +498,7 @@ export function TarjetaDamas({ ir }) {
   return (
     <section className="tarjeta" onClick={() => ir('damas')}>
       <div className="fila-entre">
-        <h3>Bridesmaids y colores 💐</h3>
+        <h3>Bridesmaids 💐</h3>
         {d.damas.length > 0 && <span className="pill">{vistas}/{d.damas.length} lo vieron</span>}
       </div>
       {paleta.length > 0 && (
@@ -531,7 +506,7 @@ export function TarjetaDamas({ ir }) {
           {paleta.map((c) => <span key={c.id} style={{ background: c.hex, flex: c.rol === 'principal' ? 2 : 1 }} />)}
         </div>
       )}
-      <p className="detalle">{d.damas.length ? 'Colores, mensaje y el enlace de cada una.' : 'Define los colores y comparte su espacio con las chicas.'}</p>
+      <p className="detalle">{d.damas.length ? 'Mensajes, agenda, checklist y el enlace de cada una.' : 'Comparte su espacio con las chicas.'}</p>
     </section>
   )
 }

@@ -60,7 +60,7 @@ export function Carta({ dama, cfg = {}, paleta = [] }) {
 
       {paleta.length > 0 && (
         <section className="carta-paleta">
-          <p className="carta-caps">Nuestros colores</p>
+          <p className="carta-caps">{paleta.length === 1 ? 'Nuestro color' : 'Nuestros colores'}</p>
           <div>
             {paleta.map((c) => (
               <figure key={c.id}>

@@ -791,3 +791,37 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--celeste); b
 .cv .pp-barras span { background: color-mix(in srgb, var(--tinta-cv) 20%, transparent); }
 .cv .pp-barras span.llena { background: var(--tinta-cv); }
 @media (max-height: 700px) { .cv-ramo { transform: translateX(-50%) scale(.75); transform-origin: bottom center; } .cv .pp-centro { padding-bottom: 110px; } }
+
+/* ---- Barra inferior con 7 botones ---- */
+@media (max-width: 767px) { .nav button { font-size: .6rem; letter-spacing: -.01em; min-width: 0; } .nav button > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
+
+/* ---- iPad y escritorio ---- */
+@media (min-width: 768px) {
+  :root { --lado: 96px; }
+  .nav { top: 0; bottom: 0; right: auto; width: var(--lado); flex-direction: column; justify-content: flex-start; gap: 4px;
+    padding: calc(env(safe-area-inset-top) + 18px) 8px 18px; border-top: 0; border-right: 1px solid var(--linea); }
+  .nav button { flex: none; height: 68px; border-radius: 14px; font-size: .7rem; }
+  .nav button.activo { background: var(--celeste-suave); }
+  .contenido { margin-left: var(--lado); max-width: none; padding: calc(env(safe-area-inset-top) + 28px) 32px 64px; }
+  .pagina { max-width: 760px; margin: 0 auto; }
+  .fab { bottom: 28px; right: 28px; }
+  .sheet-fondo { align-items: center; padding: 24px; }
+  .sheet { max-width: 600px; max-height: 88vh; border-radius: 22px; box-shadow: 0 24px 60px rgba(29,43,58,.25); }
+  .sheet-barra { display: none; }
+  .titulo { font-size: 2.5rem; }
+}
+@media (min-width: 1100px) {
+  :root { --lado: 232px; }
+  .nav { align-items: stretch; padding: 28px 14px; }
+  .nav::before { content: 'Alicia & Harold'; font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 1.7rem; color: var(--azul-osc); padding: 0 12px 18px; }
+  .nav button { flex-direction: row; justify-content: flex-start; gap: 12px; height: 48px; padding: 0 14px; font-size: .95rem; }
+  .pagina { max-width: 1080px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 18px; }
+  .pagina > :not(.tarjeta) { grid-column: 1 / -1; }
+  .pagina > .tarjeta.ancha { grid-column: 1 / -1; }
+}
+
+.nav-corto { display: none; }
+@media (max-width: 767px) { .nav-largo { display: none; } .nav-corto { display: inline; } }
+.pagina > .enlace { justify-self: start; }
+@media (min-width: 1100px) { .nav::before { font-size: 1.45rem; } }
+.dm-muestra.grande .dm-papel { aspect-ratio: auto; height: clamp(120px, 34vw, 200px); }

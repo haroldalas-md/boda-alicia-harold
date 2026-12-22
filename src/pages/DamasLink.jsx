@@ -117,31 +117,11 @@ export default function DamasLink({ token, datos, onCerrar }) {
           </section>
         )}
 
-        {v.color_id && porId[v.color_id] && (
-          <section className="dm-tarjeta dm-tuyo aparece d5" style={{ background: porId[v.color_id].hex, color: tinta(porId[v.color_id].hex) }}>
-            <p className="dm-caps">Tu color</p>
-            <h2>{porId[v.color_id].nombre}</h2>
-            {porId[v.color_id].pantone && <p>Pantone {porId[v.color_id].pantone}</p>}
-          </section>
-        )}
 
         <section className="dm-tarjeta">
-          <h2>Nuestros colores</h2>
-          {principal && (
-            <>
-              <p className="dm-caps oscuro">Color principal</p>
-              <Muestra c={principal} grande mio={principal.id === v.color_id} />
-            </>
-          )}
-          {secundarios.length > 0 && (
-            <>
-              <p className="dm-caps oscuro">Colores que lo acompañan</p>
-              <div className="dm-grid">
-                {secundarios.map((c) => <Muestra key={c.id} c={c} mio={c.id === v.color_id} />)}
-              </div>
-            </>
-          )}
-          <p className="dm-ayuda">Toca un color para copiar su Pantone y llevarlo a la tienda o a la costurera.</p>
+          <h2>Nuestro color</h2>
+          {principal && <Muestra c={principal} grande />}
+          <p className="dm-ayuda">Tócalo para copiar su Pantone y llevarlo a la tienda o a la costurera.</p>
         </section>
 
         {(si.length > 0 || no.length > 0) && (
@@ -199,7 +179,7 @@ export default function DamasLink({ token, datos, onCerrar }) {
             <ul className="dm-grupo">
               {v.grupo.map((g, i) => (
                 <li key={i}>
-                  <span className="dm-punto" style={{ background: porId[g.color_id]?.hex || '#E8E2DA' }} />
+                  <span className="dm-punto" style={{ background: porId[g.color_id]?.hex || azul }} />
                   <span>{g.nombre}</span>
                   {g.rol === 'Maid of honor' && <small>Maid of honor</small>}
                 </li>
