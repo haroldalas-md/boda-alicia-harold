@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { supabase, configurado } from './lib/supabase'
+import { supabase, configurado, llegoDeRecuperacion } from './lib/supabase'
 import { DataProvider, useDatos } from './lib/data'
 import { Icono } from './components/ui'
-import Login from './pages/Login'
+import Login, { NuevaClave } from './pages/Login'
 import Inicio from './pages/Inicio'
 import Ideas from './pages/Ideas'
 import Tareas from './pages/Tareas'
@@ -78,11 +78,15 @@ function AppPrivada() {
   const [sesion, setSesion] = useState(undefined)
   const [yo, setYo] = useState(null)
   const [sinAcceso, setSinAcceso] = useState(false)
+  const [recuperando, setRecuperando] = useState(llegoDeRecuperacion)
 
   useEffect(() => {
     if (!configurado) return
     supabase.auth.getSession().then(({ data }) => setSesion(data.session))
-    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSesion(s))
+    const { data } = supabase.auth.onAuthStateChange((evento, s) => {
+      if (evento === 'PASSWORD_RECOVERY') setRecuperando(true)
+      setSesion(s)
+    })
     return () => data.subscription.unsubscribe()
   }, [])
 
@@ -94,6 +98,7 @@ function AppPrivada() {
 
   if (!configurado) return <div className="centro"><p>Falta configurar Supabase (VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY).</p></div>
   if (sesion === undefined) return <div className="centro cargando">Cargando…</div>
+  if (recuperando && sesion) return <NuevaClave onListo={() => { setRecuperando(false); history.replaceState(null, '', '/') }} />
   if (!sesion) return <Login />
   if (sinAcceso) return (
     <div className="centro">
