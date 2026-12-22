@@ -7,6 +7,7 @@ import Cortejo from './Cortejo'
 import Vestidos from './Vestidos'
 import VistaCarta, { Carta, LETRAS } from './DamasCarta'
 import VistaTarjeta from './DamasTarjeta'
+import { AdminAgenda, AdminChecklist } from './DamasExtras'
 import { subirFotoDama, urlFotoDama } from '../lib/files'
 import { supabase } from '../lib/supabase'
 
@@ -152,6 +153,7 @@ function EditarDama({ dama, paleta, total, onCerrar, onPrevia }) {
       mensajes: f.mensajes.map((m) => m.trim()).filter(Boolean),
       reunion_fecha: f.reunion_fecha || null, reunion_hora: f.reunion_hora?.trim() || null, reunion_lugar: f.reunion_lugar?.trim() || null,
       carta: f.carta?.trim() || null,
+      ...(f.etapa === 'dama' && !guardada?.si_en ? { si_en: new Date().toISOString() } : {}),
     }
     try {
       let nueva
@@ -362,9 +364,17 @@ export default function Damas({ ir }) {
     }
     const config = Object.fromEntries(Object.entries(cfg).filter(([k]) => k.startsWith('damas_') || k.startsWith('carta_') || k.startsWith('inv_')))
     setPreview({
-      etapa: 'dama', vestidos: [...d.vestidos].sort((a, b) => b.favorito - a.favorito), nombre: x?.nombre ?? 'Amiga', rol: x?.rol ?? 'Bridesmaid', color_id: x?.color_id ?? null, carta: x?.carta ?? null, fotos,
+      etapa: 'dama', si_en: x?.si_en ?? new Date().toISOString(),
+      agenda: [...d.damas_agenda].sort((a, b) => a.fecha.localeCompare(b.fecha)),
+      tareas: [...d.damas_tareas].sort((a, b) => a.orden - b.orden).map((t) => ({ ...t, hecha: !!x && d.damas_hechas.some((h) => h.dama_id === x.id && h.tarea_id === t.id) })),
+      vestidos: [...d.vestidos].sort((a, b) => b.favorito - a.favorito), nombre: x?.nombre ?? 'Amiga', rol: x?.rol ?? 'Bridesmaid', color_id: x?.color_id ?? null, carta: x?.carta ?? null, fotos,
       paleta, config, grupo: d.damas.filter((g) => g.etapa === 'dama').map((g) => ({ nombre: g.nombre.split(' ')[0], color_id: g.color_id, rol: g.rol })),
     })
+  }
+
+  async function dijoQueSi(x) {
+    if (!confirm(`¿${x.nombre.split(' ')[0]} dijo que sí? 💙\n\nSu mismo enlace se convierte en su espacio de bridesmaid y, al abrirlo, verá la celebración con su tarjeta.`)) return
+    await d.editar('damas', x.id, { etapa: 'dama', si_en: new Date().toISOString() })
   }
 
   async function usarPrincipal(a) {
@@ -376,7 +386,11 @@ export default function Damas({ ir }) {
   }
 
   function estado(x) {
-    if (x.etapa === 'dama') return x.vista_en ? '💐 Bridesmaid · ya vio su espacio' : '💐 Bridesmaid'
+    if (x.etapa === 'dama') {
+      const n = d.damas_hechas.filter((h) => h.dama_id === x.id).length
+      const lista = d.damas_tareas.length ? ` · ✅ ${Math.min(n, d.damas_tareas.length)}/${d.damas_tareas.length}` : ''
+      return (x.vista_en ? '💐 Bridesmaid · ya vio su espacio' : '💐 Bridesmaid') + lista
+    }
     if (x.confirmo_en) return '💌 ✅ Confirmó la reunión'
     return x.vista_en ? '💌 Ya abrió la sorpresa' : '💌 Sorpresa sin abrir'
   }
@@ -455,12 +469,18 @@ export default function Damas({ ir }) {
                 <button className="btn secundario" onClick={() => verPrevia(x)}>👀 Ver</button>
                 <button className="btn secundario" onClick={() => setCarta(x)}>🖨️ Carta</button>
                 <button className="btn secundario" onClick={() => setTarjeta(x)}>💍 Propuesta</button>
+                {x.etapa === 'propuesta' && (
+                  <button className="btn dm-dijo-si" onClick={() => dijoQueSi(x)}>🎉 ¡Dijo que sí!</button>
+                )}
               </div>
             </div>
           )
         })}
         {!d.damas.length && paleta.length > 0 && <button className="btn secundario" onClick={() => verPrevia(null)}>👀 Ver cómo se verá</button>}
       </section>
+
+      <AdminAgenda />
+      <AdminChecklist paleta={paleta} />
 
       {color && <EditarColor color={color.id ? color : null} total={paleta.length} onCerrar={() => setColor(null)} />}
       {dama && <EditarDama dama={dama.id ? dama : null} paleta={paleta} total={d.damas.length} onCerrar={() => setDama(null)} onPrevia={verPrevia} />}

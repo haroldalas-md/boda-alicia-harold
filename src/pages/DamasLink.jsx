@@ -5,6 +5,7 @@ import { urlFotoDama } from '../lib/files'
 import DamasPropuesta from './DamasPropuesta'
 import VistaCarta from './DamasCarta'
 import { MuroVestidos } from './Vestidos'
+import { AgendaDamas, Celebracion, ChecklistDamas } from './DamasExtras'
 
 // Texto oscuro o claro según qué tan claro es el color
 function tinta(hex) {
@@ -49,6 +50,7 @@ function Muestra({ c, grande, mio }) {
 export default function DamasLink({ token, datos, onCerrar }) {
   const [v, setV] = useState(datos ?? undefined)
   const [carta, setCarta] = useState(false)
+  const [fiesta, setFiesta] = useState(null)
 
   useEffect(() => {
     if (datos) { setV(datos); return }
@@ -62,6 +64,14 @@ export default function DamasLink({ token, datos, onCerrar }) {
       <p>No encontramos este enlace. Revisa que esté completo o escríbele a Alicia.</p>
     </div>
   )
+
+  const llaveSi = `dm-si-${token || 'previa'}`
+  const verFiesta = fiesta ?? (!!v.si_en && !datos && (() => { try { return !localStorage.getItem(llaveSi) } catch { return true } })())
+  function entrar() {
+    setFiesta(false)
+    try { localStorage.setItem(llaveSi, '1') } catch { /* sin almacenamiento */ }
+    window.scrollTo(0, 0)
+  }
 
   if (v.etapa === 'propuesta') return (
     <>
@@ -171,7 +181,12 @@ export default function DamasLink({ token, datos, onCerrar }) {
           </section>
         )}
 
+        <AgendaDamas agenda={v.agenda} />
+
+        <ChecklistDamas tareas={v.tareas} token={token} previa={!!datos} />
+
         <button className="dm-boton-carta" onClick={() => setCarta(true)}>💌 Ver mi carta con todos los detalles</button>
+        {v.si_en && <button className="dm-boton-carta" onClick={() => setFiesta(true)}>💍 Ver mi tarjeta de propuesta</button>}
 
         {(v.grupo || []).length > 1 && (
           <section className="dm-tarjeta">
@@ -190,6 +205,7 @@ export default function DamasLink({ token, datos, onCerrar }) {
 
         <p className="dm-pie">Con cariño,<span>Alicia</span></p>
       </main>
+      {verFiesta && <Celebracion v={v} cfg={cfg} paleta={paleta} onEntrar={entrar} />}
       {carta && <VistaCarta dama={{ nombre: v.nombre, color_id: v.color_id, carta: v.carta }} cfg={cfg} paleta={paleta} onCerrar={() => setCarta(false)} />}
     </div>
   )
