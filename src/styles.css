@@ -498,7 +498,32 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--celeste); b
   .carta-vista { position: static; background: none; overflow: visible; }
   .no-imprimir { display: none !important; }
   .carta-escala { zoom: 1 !important; transform: none !important; margin: 0; box-shadow: none; }
+  .tj-escala { zoom: 1 !important; margin: 0; box-shadow: none; }
+  .tj { page: tarjeta; }
 }
+@page tarjeta { size: 5in 7in; margin: 0; }
+
+/* Tarjeta "¿Quieres ser mi bridesmaid?" (5×7) */
+.tj { width: 5in; height: 7in; box-sizing: border-box; padding: .42in .42in .36in; color: var(--tinta); text-align: center;
+  display: flex; flex-direction: column; align-items: center; overflow: hidden; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.tj p, .tj h1 { margin: 0; color: var(--tinta); }
+.tj-para { font-family: 'Bodoni Moda', 'Cormorant Garamond', serif; font-weight: 500; text-transform: uppercase; font-size: 21pt; line-height: 1; letter-spacing: -.01em; transform: scaleX(.86); }
+.tj-nombre { font-family: 'Pinyon Script', 'Sacramento', cursive; font-weight: 400; font-size: 40pt; line-height: 1.1; margin-top: -2px !important; white-space: nowrap; }
+.tj-foto { width: 100%; aspect-ratio: 1.62; margin-top: 14px; background: #d9d7d4; overflow: hidden; flex: none; }
+.tj-foto img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.05); display: block; }
+.tj-sin-foto { display: grid; place-items: center; font: 500 9pt 'Montserrat', sans-serif; color: #7b7975; }
+.tj-grande { font-family: 'Bodoni Moda', 'Cormorant Garamond', serif; font-weight: 500; text-transform: uppercase; font-size: 44pt; line-height: .82;
+  letter-spacing: -.02em; transform: scaleX(.82); margin-top: -.2in !important; position: relative; }
+.tj-script { font-family: 'Pinyon Script', 'Sacramento', cursive; font-size: 56pt; line-height: 1.15; margin-top: -10px !important; white-space: nowrap; }
+.tj-script.larga { font-size: 44pt; }
+.tj-texto { font: 400 10pt/1.5 'Montserrat', sans-serif; color: #3E3D3B !important; max-width: 3.9in; margin-top: 6px !important; }
+.tj-fecha { font-family: 'Bodoni Moda', 'Cormorant Garamond', serif; font-weight: 500; text-transform: uppercase; font-size: 19pt; margin-top: auto !important; padding-top: 12px; transform: scaleX(.86); }
+.tj-escala { width: 5in; margin: 12px auto 16px; box-shadow: 0 10px 30px rgba(0,0,0,.15); }
+.tj-panel { max-width: 480px; margin: 0 auto 40px; padding: 0 12px; display: grid; gap: 10px; }
+.tj-editor { display: grid; gap: 10px; background: #fff; border-radius: 14px; padding: 14px; }
+.tj-editor label { display: grid; gap: 4px; font-size: .82rem; font-weight: 600; color: var(--gris); }
+.tj-editor input, .tj-editor textarea { border: 1px solid #ddd; border-radius: 10px; padding: 9px 10px; font-weight: 400; color: #333; }
+.tj-etiqueta { font-size: .82rem; font-weight: 600; color: var(--gris); }
 
 /* Ideas de vestidos */
 .vs-agregar { display: grid; grid-template-columns: 1fr auto; gap: 8px; }

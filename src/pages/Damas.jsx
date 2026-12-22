@@ -6,6 +6,7 @@ import DamasLink from './DamasLink'
 import Cortejo from './Cortejo'
 import Vestidos from './Vestidos'
 import VistaCarta, { Carta, LETRAS } from './DamasCarta'
+import VistaTarjeta from './DamasTarjeta'
 import { subirFotoDama, urlFotoDama } from '../lib/files'
 import { supabase } from '../lib/supabase'
 
@@ -336,6 +337,7 @@ export default function Damas({ ir }) {
   const [reunion, setReunion] = useState(false)
   const [estilo, setEstilo] = useState(false)
   const [carta, setCarta] = useState(null)
+  const [tarjeta, setTarjeta] = useState(null)
   const [copiado, setCopiado] = useState(null)
 
   useEffect(() => { document.body.style.overflow = preview ? 'hidden' : ''; return () => { document.body.style.overflow = '' } }, [preview])
@@ -452,6 +454,7 @@ export default function Damas({ ir }) {
                 <button className="btn secundario" onClick={() => copiar(x)}>{copiado === x.id ? '✓ Copiado' : '🔗 Link'}</button>
                 <button className="btn secundario" onClick={() => verPrevia(x)}>👀 Ver</button>
                 <button className="btn secundario" onClick={() => setCarta(x)}>🖨️ Carta</button>
+                <button className="btn secundario" onClick={() => setTarjeta(x)}>💍 Propuesta</button>
               </div>
             </div>
           )
@@ -464,6 +467,7 @@ export default function Damas({ ir }) {
       {mensaje && <Mensaje onCerrar={() => setMensaje(false)} />}
       {reunion && <Reunion onCerrar={() => setReunion(false)} />}
       {estilo && <EstiloCarta paleta={paleta} onCerrar={() => setEstilo(false)} />}
+      {tarjeta && <VistaTarjeta dama={tarjeta} fotos={d.damas_fotos.filter((f) => f.dama_id === tarjeta.id)} paleta={paleta} onCerrar={() => setTarjeta(null)} />}
       {carta && <VistaCarta dama={carta} cfg={cfg} paleta={paleta} onCerrar={() => setCarta(null)} />}
       {preview && <div className="dm-previa"><DamasLink datos={preview} onCerrar={() => setPreview(null)} /></div>}
     </div>
