@@ -871,9 +871,11 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--celeste); b
 .contador-rojo.azul { background: var(--azul); }
 @media (min-width: 1100px) { .dm-chicas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } .dm-chicas .dm-chica { border: 1px solid var(--linea); border-radius: 14px; padding: 10px 12px; } }
 
-/* Brillos de la acuarela */
-.acuarela .brillo { animation: brillo 3.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+/* Brillos de la acuarela: destellos vivos */
+.acuarela .brillo { animation: brillo 2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 .acuarela .brillo.suave { animation-name: brillo-suave; }
-@keyframes brillo { 0%, 100% { opacity: .15; transform: scale(.55) rotate(0deg); } 50% { opacity: 1; transform: scale(1) rotate(20deg); } }
-@keyframes brillo-suave { 0%, 100% { opacity: .2; } 50% { opacity: .95; } }
+.acuarela .brillo.suave.sube { animation-name: brillo-sube; animation-timing-function: linear; animation-duration: 6s !important; }
+@keyframes brillo { 0%, 100% { opacity: 0; transform: scale(.15) rotate(0deg); } 40% { opacity: 1; transform: scale(1.25) rotate(35deg); } 55% { opacity: .9; transform: scale(.9) rotate(50deg); } 75% { opacity: .2; transform: scale(.4) rotate(80deg); } }
+@keyframes brillo-suave { 0%, 100% { opacity: .1; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.4); } }
+@keyframes brillo-sube { 0% { opacity: 0; transform: translate(0, 6px) scale(.6); } 20% { opacity: 1; } 80% { opacity: .9; } 100% { opacity: 0; transform: translate(3px, -14px) scale(1.2); } }
 @media (prefers-reduced-motion: reduce) { .acuarela .brillo { animation: none; } }

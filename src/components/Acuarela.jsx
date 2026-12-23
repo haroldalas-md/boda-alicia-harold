@@ -36,11 +36,12 @@ export default function Acuarela({ color = '#9BB3CF', semilla = 3 }) {
       return {
         x: r() * 100,
         y: (arriba ? r() * 30 : 66 + r() * 34) * 2,
-        t: i % 3 === 0 ? 1.1 + r() * 1.6 : 0.25 + r() * 0.45,
+        t: i % 3 === 0 ? 1.3 + r() * 2 : 0.25 + r() * 0.5,
         estrella: i % 3 === 0,
         op: 0.55 + r() * 0.45,
         retraso: (r() * 4).toFixed(2),
-        dur: (2.4 + r() * 2.6).toFixed(2),
+        dur: (1.3 + r() * 1.7).toFixed(2),
+        sube: i % 4 === 1,
       }
     })
     return { manchas, oro }
@@ -88,7 +89,7 @@ export default function Acuarela({ color = '#9BB3CF', semilla = 3 }) {
             d={`M${o.x} ${o.y - o.t} Q${o.x + o.t * 0.14} ${o.y - o.t * 0.14} ${o.x + o.t} ${o.y} Q${o.x + o.t * 0.14} ${o.y + o.t * 0.14} ${o.x} ${o.y + o.t} Q${o.x - o.t * 0.14} ${o.y + o.t * 0.14} ${o.x - o.t} ${o.y} Q${o.x - o.t * 0.14} ${o.y - o.t * 0.14} ${o.x} ${o.y - o.t} Z`}
             fill="#FFFDF6" opacity={o.op} />
         ) : (
-          <circle key={`o${i}`} className="brillo suave" style={{ animationDelay: `${o.retraso}s`, animationDuration: `${o.dur}s` }}
+          <circle key={`o${i}`} className={`brillo suave${o.sube ? ' sube' : ''}`} style={{ animationDelay: `${o.retraso}s`, animationDuration: `${o.dur}s` }}
             cx={o.x} cy={o.y} r={o.t} fill="url(#acuarela-brillo)" opacity={o.op} />
         ))}
       </g>
