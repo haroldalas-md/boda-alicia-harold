@@ -14,7 +14,9 @@ import { supabase } from '../lib/supabase'
 const ROLES = ['Bridesmaid', 'Maid of honor']
 const MESES_C = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
 const fechaCortaDamas = (iso) => `${Number(iso.slice(8))} ${MESES_C[Number(iso.slice(5, 7)) - 1]}`
-const linkDe = (d) => `${window.location.origin}/d/${d.token}`
+// El enlace lleva su nombre: /d/mili-<token>
+const slugNombre = (n) => (n || '').split(' ')[0].normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+const linkDe = (d) => `${window.location.origin}/d/${slugNombre(d.nombre) ? `${slugNombre(d.nombre)}-` : ''}${d.token}`
 const textoWA = (x) => x.etapa === 'propuesta'
   ? `Hola ${x.nombre.split(' ')[0]} 💙\n\nTe preparé algo especial. Ábrelo cuando tengas un ratito tranquila:\n${linkDe(x)}\n\nAlicia`
   : `Hola ${x.nombre.split(' ')[0]} 💐\n\nAquí está nuestro espacio con los colores de la boda y todo lo que vamos a ir definiendo:\n${linkDe(x)}\n\nCon cariño,\nAlicia`

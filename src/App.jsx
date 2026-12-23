@@ -71,7 +71,7 @@ function Contenido() {
 export default function App() {
   const ruta = window.location.pathname.match(/^\/i\/([0-9a-f-]{36})\/?$/i)
   if (ruta) return configurado ? <Invitacion token={ruta[1]} /> : null
-  const damas = window.location.pathname.match(/^\/d\/([0-9a-f-]{36})\/?$/i)
+  const damas = window.location.pathname.match(/^\/d\/(?:[a-z0-9-]*-)?([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/?$/i)
   if (damas) return configurado ? <DamasLink token={damas[1]} /> : null
   const lista = window.location.pathname.match(/^\/l\/([0-9a-f-]{36})\/?$/i)
   if (lista) return configurado ? <ListaPublica token={lista[1]} /> : null
