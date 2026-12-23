@@ -7,10 +7,13 @@ import Vestidos from './Vestidos'
 import VistaCarta, { Carta, LETRAS } from './DamasCarta'
 import VistaImpresa, { ElegirFotosImpresa } from './DamasImpresa'
 import { AdminAgenda, AdminChecklist } from './DamasExtras'
+import { AvanceChica, GuiaDamas, LoQueSigue, pendientesDamas, useGuia } from './DamasGuia'
 import { subirFotoDama, urlFotoDama } from '../lib/files'
 import { supabase } from '../lib/supabase'
 
 const ROLES = ['Bridesmaid', 'Maid of honor']
+const MESES_C = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
+const fechaCortaDamas = (iso) => `${Number(iso.slice(8))} ${MESES_C[Number(iso.slice(5, 7)) - 1]}`
 const linkDe = (d) => `${window.location.origin}/d/${d.token}`
 const textoWA = (x) => x.etapa === 'propuesta'
   ? `Hola ${x.nombre.split(' ')[0]} 💙\n\nTe preparé algo especial. Ábrelo cuando tengas un ratito tranquila:\n${linkDe(x)}\n\nAlicia`
@@ -131,7 +134,7 @@ function FotosDama({ dama }) {
   )
 }
 
-function EditarDama({ dama, paleta, total, onCerrar, onPrevia }) {
+function EditarDama({ dama, paleta, total, onCerrar, onPrevia, enfoque }) {
   const d = useDatos()
   const [f, setF] = useState(() => ({
     nombre: '', telefono: '', rol: 'Bridesmaid', color_id: null, etapa: 'propuesta',
@@ -143,6 +146,11 @@ function EditarDama({ dama, paleta, total, onCerrar, onPrevia }) {
   const [guardada, setGuardada] = useState(dama)
   const [copiado, setCopiado] = useState(false)
   const [imprimir, setImprimir] = useState(false)
+  useEffect(() => {
+    if (!enfoque) return
+    const t = setTimeout(() => document.getElementById(`dm-sec-${enfoque}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350)
+    return () => clearTimeout(t)
+  }, [enfoque])
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }))
   const setMsgN = (n) => (e) => setF((x) => ({ ...x, mensajes: x.mensajes.map((m, k) => (k === n ? e.target.value : m)) }))
 
@@ -224,7 +232,7 @@ function EditarDama({ dama, paleta, total, onCerrar, onPrevia }) {
       </div>
       <Campo label="Lugar"><input value={f.reunion_lugar ?? ''} onChange={set('reunion_lugar')} placeholder="Ej. Café en la Zona Rosa" /></Campo>
 
-      <h3 className="dm-sub-admin">🖨️ Invitación impresa (¿quieres ser mi bridesmaid?)</h3>
+      <h3 className="dm-sub-admin" id="dm-sec-impresa">🖨️ Invitación impresa (¿quieres ser mi bridesmaid?)</h3>
       <p className="ayuda">La que le darás en persona. Aquí va lo personal de ella; el diseño lo eliges al imprimir.</p>
       <Campo label="Carta para ella">
         <textarea rows={7} value={f.impresa_texto ?? ''} onChange={set('impresa_texto')}
@@ -349,6 +357,21 @@ export default function Damas({ ir }) {
   const [carta, setCarta] = useState(null)
   const [tarjeta, setTarjeta] = useState(null)
   const [copiado, setCopiado] = useState(null)
+  const [enfoque, setEnfoque] = useState(null)
+  const guia = useGuia()
+
+  function accion(tipo, x) {
+    if (tipo === 'editar') {
+      const r = x && pendientesDamas(d, cfg).find((p) => p.dama?.id === x.id)
+      setEnfoque(r?.id === 'impresa' ? 'impresa' : null)
+      setDama(x)
+    } else if (tipo === 'whatsapp') window.open(enlaceWA(x), '_blank')
+    else if (tipo === 'si') dijoQueSi(x)
+    else if (tipo === 'agregar') setDama({})
+    else if (tipo === 'reunion') setReunion(true)
+    else if (tipo === 'bienvenida') setMensaje(true)
+    else document.getElementById(`dm-${tipo}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
 
   useEffect(() => { document.body.style.overflow = preview ? 'hidden' : ''; return () => { document.body.style.overflow = '' } }, [preview])
 
@@ -398,22 +421,94 @@ export default function Damas({ ir }) {
 
   return (
     <div className="pagina">
-      <button className="enlace" onClick={() => ir('inicio')} style={{ alignSelf: 'flex-start' }}>← Inicio</button>
       <h1 className="titulo">Bridesmaids 💐</h1>
-      <p className="ayuda">Aquí defines el color de la boda y le compartes a cada una su enlace. Lo que cambies aquí lo ven ellas al instante.</p>
+      <div className="fila-entre dm-intro">
+        <p className="ayuda">Todo lo de tus chicas: la sorpresa, la invitación impresa y su espacio cuando digan que sí.</p>
+        {!guia.abierta && <button className="enlace" onClick={guia.abrir}>¿Cómo funciona?</button>}
+      </div>
 
-      <section className="tarjeta">
+      <GuiaDamas abierta={guia.abierta} onCerrar={guia.cerrar} />
+      <LoQueSigue d={d} cfg={cfg} onAccion={accion} />
+
+      <section className="tarjeta ancha">
         <div className="fila-entre">
-          <h3>Color de la boda</h3>
-          {!paleta.length && <button className="enlace" onClick={() => setColor({})}>＋ Color</button>}
+          <h3>Tus chicas</h3>
+          <button className="enlace" onClick={() => setDama({})}>＋ Agregar</button>
         </div>
+        {!d.damas.length && <Vacio emoji="💐" texto="Empieza agregando a tus chicas: su nombre y su WhatsApp." />}
+        <div className="dm-chicas">
+          {d.damas.map((x) => (
+            <div key={x.id} className="dm-chica">
+              <button className="dm-chica-fila" onClick={() => setDama(x)}>
+                <span className="dm-punto grande" style={{ background: paleta[0]?.hex || '#8ABAD3' }} />
+                <span className="dm-lista-texto">
+                  <b>{x.nombre}</b>
+                  <small>{estado(x)}</small>
+                </span>
+                <span className="meta">Editar ›</span>
+              </button>
+              <AvanceChica x={x} d={d} onAccion={accion} />
+              <details className="dm-mas">
+                <summary>Más opciones</summary>
+                <div className="dm-acciones">
+                  <a className="btn secundario" href={enlaceWA(x)} target="_blank" rel="noreferrer">💬 WhatsApp</a>
+                  <button className="btn secundario" onClick={() => copiar(x)}>{copiado === x.id ? '✓ Copiado' : '🔗 Copiar link'}</button>
+                  <button className="btn secundario" onClick={() => verPrevia(x)}>👀 Ver lo que ella ve</button>
+                  <button className="btn secundario" onClick={() => setTarjeta([x])}>🖨️ Imprimir su invitación</button>
+                  {x.etapa === 'dama'
+                    ? <button className="btn secundario" onClick={() => setCarta(x)}>📄 Hoja de detalles</button>
+                    : <button className="btn secundario" onClick={() => dijoQueSi(x)}>🎉 ¡Dijo que sí!</button>}
+                </div>
+              </details>
+            </div>
+          ))}
+        </div>
+        {d.damas.length > 1 && (
+          <button className="btn secundario" onClick={() => setTarjeta([...d.damas])}>🖨️ Imprimir las invitaciones de todas</button>
+        )}
+      </section>
+
+      <h2 className="dm-seccion">💌 Para la sorpresa</h2>
+      <section className="tarjeta" onClick={() => setReunion(true)}>
+        <div className="fila-entre">
+          <h3>📍 Reunión con ellas</h3>
+          <span className="meta">Editar ›</span>
+        </div>
+        <p className="detalle">
+          {cfg.damas_reunion_fecha || cfg.damas_reunion_lugar
+            ? [cfg.damas_reunion_fecha && fechaCortaDamas(cfg.damas_reunion_fecha), cfg.damas_reunion_hora, cfg.damas_reunion_lugar].filter(Boolean).join(' · ')
+            : 'Pon la fecha, hora y lugar donde les vas a preguntar. Sale al final de su sorpresa.'}
+        </p>
+      </section>
+
+      <h2 className="dm-seccion">💐 Cuando digan que sí</h2>
+      <section className="tarjeta" onClick={() => setMensaje(true)}>
+        <div className="fila-entre">
+          <h3>💌 Bienvenida</h3>
+          <span className="meta">Editar ›</span>
+        </div>
+        <p className="detalle dm-recorte">{cfg.damas_bienvenida || 'Lo primero que leerán en su espacio. Escribe unas palabras para ellas.'}</p>
+      </section>
+      <div id="dm-agenda" className="dm-ancla"><AdminAgenda /></div>
+      <AdminChecklist paleta={paleta} />
+      <div id="dm-vestidos" className="dm-ancla"><Vestidos paleta={paleta} /></div>
+      <section className="tarjeta" onClick={() => setEstilo(true)}>
+        <div className="fila-entre">
+          <h3>📄 Hoja de detalles de la boda</h3>
+          <span className="meta">Editar ›</span>
+        </div>
+        <p className="detalle">Una hoja para imprimir con la fecha, el lugar, el itinerario y la vestimenta.</p>
+      </section>
+
+      <h2 className="dm-seccion">🩵 Color de la boda</h2>
+      <section className="tarjeta">
         <ul className="dm-lista">
           {paleta.map((c) => (
             <li key={c.id}>
               <button onClick={() => setColor(c)}>
                 <span className="dm-ficha" style={{ background: c.hex }} />
                 <span className="dm-lista-texto">
-                  <b>{c.nombre} {c.rol === 'principal' && <span className="pill">⭐ Principal</span>}</b>
+                  <b>{c.nombre}</b>
                   <small>{c.pantone ? `Pantone ${c.pantone}` : 'Sin Pantone'} · {c.hex}</small>
                 </span>
                 <span className="meta">›</span>
@@ -421,65 +516,11 @@ export default function Damas({ ir }) {
             </li>
           ))}
         </ul>
-        {!paleta.length && <Vacio emoji="🎨" texto="Agrega el primer color de la boda." />}
+        {!paleta.length && <button className="btn secundario" onClick={() => setColor({})}>＋ Agregar el color</button>}
       </section>
-
-      <Vestidos paleta={paleta} />
-
-      <div className="acciones">
-        <button className="btn secundario" onClick={() => setReunion(true)}>📍 Reunión</button>
-        <button className="btn secundario" onClick={() => setEstilo(true)}>📄 Hoja de detalles</button>
-      </div>
-
-      <section className="tarjeta" onClick={() => setMensaje(true)}>
-        <div className="fila-entre">
-          <h3>Bienvenida (cuando ya dijeron que sí)</h3>
-          <span className="meta">Editar ›</span>
-        </div>
-        <p className="detalle dm-recorte">{cfg.damas_bienvenida || 'Escribe unas palabras de bienvenida.'}</p>
-      </section>
-
-      <section className="tarjeta">
-        <div className="fila-entre">
-          <h3>Las chicas</h3>
-          <button className="enlace" onClick={() => setDama({})}>＋ Agregar</button>
-        </div>
-        {d.damas.length > 1 && (
-          <button className="btn secundario" onClick={() => setTarjeta([...d.damas])}>🖨️ Imprimir las invitaciones de todas</button>
-        )}
-        {!d.damas.length && <Vacio emoji="💐" texto="Agrega a tus bridesmaids para enviarles su enlace." />}
-        {d.damas.map((x) => {
-          const c = paleta.find((p) => p.id === x.color_id)
-          return (
-            <div key={x.id} className="dm-chica">
-              <button className="dm-chica-fila" onClick={() => setDama(x)}>
-                <span className="dm-punto grande" style={{ background: c?.hex || paleta[0]?.hex || '#8ABAD3' }} />
-                <span className="dm-lista-texto">
-                  <b>{x.nombre}</b>
-                  <small>{estado(x)}</small>
-                </span>
-              </button>
-              <div className="dm-acciones">
-                <a className="btn" href={enlaceWA(x)} target="_blank" rel="noreferrer">WhatsApp</a>
-                <button className="btn secundario" onClick={() => copiar(x)}>{copiado === x.id ? '✓ Copiado' : '🔗 Link'}</button>
-                <button className="btn secundario" onClick={() => verPrevia(x)}>👀 Ver</button>
-                <button className="btn secundario" onClick={() => setTarjeta([x])}>🖨️ Impresa</button>
-                <button className="btn secundario" onClick={() => setCarta(x)}>📄 Detalles</button>
-                {x.etapa === 'propuesta' && (
-                  <button className="btn dm-dijo-si" onClick={() => dijoQueSi(x)}>🎉 ¡Dijo que sí!</button>
-                )}
-              </div>
-            </div>
-          )
-        })}
-        {!d.damas.length && paleta.length > 0 && <button className="btn secundario" onClick={() => verPrevia(null)}>👀 Ver cómo se verá</button>}
-      </section>
-
-      <AdminAgenda />
-      <AdminChecklist paleta={paleta} />
 
       {color && <EditarColor color={color.id ? color : null} total={paleta.length} onCerrar={() => setColor(null)} />}
-      {dama && <EditarDama dama={dama.id ? dama : null} paleta={paleta} total={d.damas.length} onCerrar={() => setDama(null)} onPrevia={verPrevia} />}
+      {dama && <EditarDama dama={dama.id ? dama : null} paleta={paleta} total={d.damas.length} onCerrar={() => { setDama(null); setEnfoque(null) }} onPrevia={verPrevia} enfoque={enfoque} />}
       {mensaje && <Mensaje onCerrar={() => setMensaje(false)} />}
       {reunion && <Reunion onCerrar={() => setReunion(false)} />}
       {estilo && <EstiloCarta paleta={paleta} onCerrar={() => setEstilo(false)} />}
@@ -493,20 +534,20 @@ export default function Damas({ ir }) {
 // Para la tarjeta de Inicio
 export function TarjetaDamas({ ir }) {
   const d = useDatos()
-  const paleta = ordenar(d.paleta)
-  const vistas = d.damas.filter((x) => x.vista_en).length
+  const [cfg] = useAjustes()
+  const pend = pendientesDamas(d, cfg).filter((p) => !p.luego)
+  const dicenSi = d.damas.filter((x) => x.etapa === 'dama').length
   return (
     <section className="tarjeta" onClick={() => ir('damas')}>
       <div className="fila-entre">
         <h3>Bridesmaids 💐</h3>
-        {d.damas.length > 0 && <span className="pill">{vistas}/{d.damas.length} lo vieron</span>}
+        {d.damas.length > 0 && <span className="pill">{dicenSi}/{d.damas.length} dijeron que sí</span>}
       </div>
-      {paleta.length > 0 && (
-        <div className="dm-cinta-app">
-          {paleta.map((c) => <span key={c.id} style={{ background: c.hex, flex: c.rol === 'principal' ? 2 : 1 }} />)}
-        </div>
+      {pend.length ? (
+        <p className="dm-inicio-sig"><b>Lo que sigue:</b> {pend[0].texto}{pend.length > 1 ? <span className="meta"> · y {pend.length - 1} más</span> : null}</p>
+      ) : (
+        <p className="detalle">{d.damas.length ? '¡Vas al día con tus chicas! 🎉' : 'Empieza agregando a tus chicas.'}</p>
       )}
-      <p className="detalle">{d.damas.length ? 'Mensajes, agenda, checklist y el enlace de cada una.' : 'Comparte su espacio con las chicas.'}</p>
     </section>
   )
 }

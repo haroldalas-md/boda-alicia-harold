@@ -11,6 +11,7 @@ import Invitados from './pages/Invitados'
 import Invitacion from './pages/Invitacion'
 import Avisos, { contarAvisos } from './pages/Avisos'
 import Damas from './pages/Damas'
+import { contarPendientesDamas } from './pages/DamasGuia'
 import Compras, { ListaPublica } from './pages/Compras'
 import DamasLink from './pages/DamasLink'
 
@@ -42,6 +43,8 @@ function Contenido() {
   const datos = useDatos()
   const { cargando, error } = datos
   const avisos = cargando ? 0 : contarAvisos(datos)
+  const cfgDamas = cargando ? {} : Object.fromEntries(datos.ajustes.map((a) => [a.clave, a.valor]))
+  const pendDamas = cargando ? 0 : contarPendientesDamas(datos, cfgDamas)
   const Actual = (PESTANAS.find((x) => x.id === pestana) || PESTANAS[0]).C
   return (
     <>
@@ -55,6 +58,7 @@ function Contenido() {
             <span className="nav-icono">
               <Icono nombre={x.id} />
               {x.id === 'avisos' && avisos > 0 && pestana !== 'avisos' && <b className="contador-rojo">{avisos > 9 ? '9+' : avisos}</b>}
+              {x.id === 'damas' && pendDamas > 0 && <b className="contador-rojo azul">{pendDamas > 9 ? '9+' : pendDamas}</b>}
             </span>
             <span className={x.corto ? 'nav-largo' : ''}>{x.label}</span>{x.corto && <span className="nav-corto">{x.corto}</span>}
           </button>

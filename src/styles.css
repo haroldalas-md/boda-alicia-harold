@@ -825,3 +825,48 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--celeste); b
 .pagina > .enlace { justify-self: start; }
 @media (min-width: 1100px) { .nav::before { font-size: 1.45rem; } }
 .dm-muestra.grande .dm-papel { aspect-ratio: auto; height: clamp(120px, 34vw, 200px); }
+
+/* ---- Guía de bridesmaids ---- */
+.dm-intro { align-items: flex-start; gap: 12px; }
+.dm-intro .enlace { white-space: nowrap; }
+.dm-guia { background: linear-gradient(135deg, var(--celeste-suave), #fff); border: 1px solid color-mix(in srgb, var(--celeste) 50%, #fff); }
+.dm-guia-fases { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 10px; }
+.dm-guia-fases li { display: grid; gap: 2px; padding: 10px 12px; background: #fff; border-radius: 12px; }
+.dm-guia-fases b { color: var(--azul-osc); }
+.dm-guia-fases span { font-size: .9rem; color: var(--tinta); }
+.dm-sigue { border: 2px solid color-mix(in srgb, var(--celeste) 60%, #fff); }
+.dm-sigue-barra { height: 8px; border-radius: 99px; background: var(--celeste-suave); overflow: hidden; }
+.dm-sigue-barra span { display: block; height: 100%; background: var(--azul); border-radius: 99px; transition: width .4s; }
+.dm-sigue-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.dm-sigue-lista li { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; padding: 10px; border-radius: 12px; background: var(--fondo); }
+.dm-sigue-lista li.primero { background: var(--celeste-suave); }
+.dm-sigue-lista li .btn { grid-column: 2; justify-self: start; }
+.dm-sigue-num { width: 24px; height: 24px; border-radius: 50%; background: #fff; color: var(--azul-osc); font-weight: 700; font-size: .8rem; display: grid; place-items: center; }
+.dm-sigue-lista li.primero .dm-sigue-num { background: var(--azul); color: #fff; }
+.dm-sigue-texto { font-size: .92rem; }
+.dm-sigue-listo { margin: 0; font-weight: 600; color: var(--verde); }
+.btn.chico { padding: 8px 14px; font-size: .88rem; width: auto; min-height: 0; }
+.dm-chicas { display: grid; gap: 4px; }
+.dm-avance { display: grid; gap: 8px; padding: 2px 0 6px; }
+.dm-pasos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); position: relative; }
+.dm-pasos::before { content: ''; position: absolute; top: 11px; left: 10%; right: 10%; height: 2px; background: var(--linea); }
+.dm-pasos li { display: flex; flex-direction: column; align-items: center; gap: 3px; position: relative; }
+.dm-pasos i { width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 2px solid var(--linea); display: grid; place-items: center; font-style: normal; font-size: .72rem; color: #fff; font-weight: 700; }
+.dm-pasos span { font-size: .68rem; color: var(--gris); }
+.dm-pasos li.hecho i { background: var(--azul); border-color: var(--azul); }
+.dm-pasos li.actual i { border-color: var(--azul); box-shadow: 0 0 0 4px var(--celeste-suave); }
+.dm-pasos li.actual span { color: var(--azul-osc); font-weight: 700; }
+.dm-pasos li.espera i { border-color: #E5B85C; border-style: dashed; }
+.dm-avance-sig { display: grid; gap: 6px; padding: 10px; border-radius: 12px; background: var(--celeste-suave); font-size: .9rem; }
+.dm-avance-sig .btn { justify-self: start; }
+.dm-avance-espera { margin: 0; font-size: .85rem; color: #8A6516; }
+.dm-avance-texto { margin: 0; font-size: .9rem; color: var(--azul-osc); font-weight: 600; }
+.dm-mas summary { cursor: pointer; font-size: .85rem; color: var(--azul); font-weight: 600; padding: 4px 0; list-style: none; }
+.dm-mas summary::-webkit-details-marker { display: none; }
+.dm-mas summary::before { content: '▸ '; }
+.dm-mas[open] summary::before { content: '▾ '; }
+.dm-mas .dm-acciones { margin-top: 6px; }
+.dm-seccion { font-size: 1.5rem; color: var(--azul-osc); margin-top: 10px; }
+.dm-inicio-sig { margin: 0; font-size: .92rem; }
+.contador-rojo.azul { background: var(--azul); }
+@media (min-width: 1100px) { .dm-chicas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } .dm-chicas .dm-chica { border: 1px solid var(--linea); border-radius: 14px; padding: 10px 12px; } }
