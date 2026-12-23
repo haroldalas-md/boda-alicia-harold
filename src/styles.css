@@ -870,3 +870,10 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--celeste); b
 .dm-inicio-sig { margin: 0; font-size: .92rem; }
 .contador-rojo.azul { background: var(--azul); }
 @media (min-width: 1100px) { .dm-chicas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } .dm-chicas .dm-chica { border: 1px solid var(--linea); border-radius: 14px; padding: 10px 12px; } }
+
+/* Brillos de la acuarela */
+.acuarela .brillo { animation: brillo 3.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.acuarela .brillo.suave { animation-name: brillo-suave; }
+@keyframes brillo { 0%, 100% { opacity: .15; transform: scale(.55) rotate(0deg); } 50% { opacity: 1; transform: scale(1) rotate(20deg); } }
+@keyframes brillo-suave { 0%, 100% { opacity: .2; } 50% { opacity: .95; } }
+@media (prefers-reduced-motion: reduce) { .acuarela .brillo { animation: none; } }

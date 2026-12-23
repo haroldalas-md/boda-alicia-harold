@@ -30,13 +30,17 @@ export default function Acuarela({ color = '#9BB3CF', semilla = 3 }) {
         })
       }
     })
-    const oro = Array.from({ length: 110 }, () => {
-      const arriba = r() < 0.55
+    // Brillos: destellos de 4 puntas y polvito de luz, más en las zonas de acuarela
+    const oro = Array.from({ length: 64 }, (_, i) => {
+      const arriba = r() < 0.6
       return {
         x: r() * 100,
-        y: (arriba ? r() * 26 : 70 + r() * 30) * 2,
-        t: 0.12 + r() ** 2.6 * 1.2,
+        y: (arriba ? r() * 30 : 66 + r() * 34) * 2,
+        t: i % 3 === 0 ? 1.1 + r() * 1.6 : 0.25 + r() * 0.45,
+        estrella: i % 3 === 0,
         op: 0.55 + r() * 0.45,
+        retraso: (r() * 4).toFixed(2),
+        dur: (2.4 + r() * 2.6).toFixed(2),
       }
     })
     return { manchas, oro }
@@ -57,11 +61,15 @@ export default function Acuarela({ color = '#9BB3CF', semilla = 3 }) {
           <feGaussianBlur stdDeviation="0.25" />
         </filter>
         <filter id="acuarela-suave"><feGaussianBlur stdDeviation="1" /></filter>
-        <radialGradient id="acuarela-oro" cx="35%" cy="35%" r="70%">
-          <stop offset="0" stopColor="#F7E7A6" />
-          <stop offset=".55" stopColor="#D9B44A" />
-          <stop offset="1" stopColor="#B08A2E" />
+        <radialGradient id="acuarela-brillo" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stopColor="#FFFFFF" />
+          <stop offset=".45" stopColor="#FFF8E6" />
+          <stop offset="1" stopColor="#F3E6C4" stopOpacity="0" />
         </radialGradient>
+        <filter id="acuarela-luz" x="-200%" y="-200%" width="500%" height="500%">
+          <feGaussianBlur stdDeviation=".35" result="b" />
+          <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+        </filter>
       </defs>
       <g filter="url(#acuarela-suave)">
         {manchas.filter((m) => m.tono === 2).map((m, i) => (
@@ -74,9 +82,16 @@ export default function Acuarela({ color = '#9BB3CF', semilla = 3 }) {
             stroke={tonos[0]} strokeOpacity=".35" strokeWidth=".35" transform={`rotate(${m.giro} ${m.x} ${m.y})`} />
         ))}
       </g>
-      {oro.map((o, i) => (
-        <ellipse key={`o${i}`} cx={o.x} cy={o.y} rx={o.t} ry={o.t * 0.8} fill="url(#acuarela-oro)" opacity={o.op} />
-      ))}
+      <g filter="url(#acuarela-luz)">
+        {oro.map((o, i) => o.estrella ? (
+          <path key={`o${i}`} className="brillo" style={{ animationDelay: `${o.retraso}s`, animationDuration: `${o.dur}s`, transformOrigin: `${o.x}px ${o.y}px` }}
+            d={`M${o.x} ${o.y - o.t} Q${o.x + o.t * 0.14} ${o.y - o.t * 0.14} ${o.x + o.t} ${o.y} Q${o.x + o.t * 0.14} ${o.y + o.t * 0.14} ${o.x} ${o.y + o.t} Q${o.x - o.t * 0.14} ${o.y + o.t * 0.14} ${o.x - o.t} ${o.y} Q${o.x - o.t * 0.14} ${o.y - o.t * 0.14} ${o.x} ${o.y - o.t} Z`}
+            fill="#FFFDF6" opacity={o.op} />
+        ) : (
+          <circle key={`o${i}`} className="brillo suave" style={{ animationDelay: `${o.retraso}s`, animationDuration: `${o.dur}s` }}
+            cx={o.x} cy={o.y} r={o.t} fill="url(#acuarela-brillo)" opacity={o.op} />
+        ))}
+      </g>
     </svg>
   )
 }
