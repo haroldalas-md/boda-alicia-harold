@@ -153,11 +153,15 @@ export function AgendaDamas({ agenda = [] }) {
 
 // ---------------- 8) Checklist ----------------
 
-export function ChecklistDamas({ tareas = [], token, previa }) {
+export function ChecklistDamas({ tareas = [], propias = [], token, previa }) {
   const [lista, setLista] = useState(tareas)
-  if (!lista.length) return null
-  const hechas = lista.filter((t) => t.hecha).length
-  const todas = hechas === lista.length
+  const [mias, setMias] = useState(propias)
+  const [nueva, setNueva] = useState('')
+  const [guardando, setGuardando] = useState(false)
+  const total = lista.length + mias.length
+  const hechas = lista.filter((t) => t.hecha).length + mias.filter((t) => t.hecha).length
+  const todasAlicia = lista.length > 0 && lista.every((t) => t.hecha)
+
   async function marcar(t) {
     const hecha = !t.hecha
     setLista((l) => l.map((x) => (x.id === t.id ? { ...x, hecha } : x)))
@@ -165,28 +169,68 @@ export function ChecklistDamas({ tareas = [], token, previa }) {
     const { error } = await supabase.rpc('damas_marcar', { p_token: token, p_tarea: t.id, p_hecha: hecha })
     if (error) setLista((l) => l.map((x) => (x.id === t.id ? { ...x, hecha: !hecha } : x)))
   }
+  async function marcarMia(t) {
+    const hecha = !t.hecha
+    setMias((l) => l.map((x) => (x.id === t.id ? { ...x, hecha } : x)))
+    if (previa) return
+    const { error } = await supabase.rpc('damas_propia_marcar', { p_token: token, p_id: t.id, p_hecha: hecha })
+    if (error) setMias((l) => l.map((x) => (x.id === t.id ? { ...x, hecha: !hecha } : x)))
+  }
+  async function agregar(e) {
+    e.preventDefault()
+    const texto = nueva.trim()
+    if (!texto || guardando) return
+    if (previa) { setMias((l) => [...l, { id: `p${Date.now()}`, texto, hecha: false }]); setNueva(''); return }
+    setGuardando(true)
+    const { data, error } = await supabase.rpc('damas_propia_agregar', { p_token: token, p_texto: texto })
+    setGuardando(false)
+    if (!error && data) { setMias((l) => [...l, data]); setNueva('') }
+  }
+  async function borrar(t) {
+    setMias((l) => l.filter((x) => x.id !== t.id))
+    if (!previa) await supabase.rpc('damas_propia_borrar', { p_token: token, p_id: t.id })
+  }
+
+  const Item = ({ t, onMarcar, onBorrar }) => (
+    <li>
+      <button className={t.hecha ? 'hecha' : ''} onClick={() => onMarcar(t)}>
+        <span className="ck-caja">{t.hecha ? '✓' : ''}</span>
+        <span className="ck-texto">
+          <span>{t.texto}</span>
+          {t.nota && <small>{t.nota}</small>}
+        </span>
+      </button>
+      {onBorrar && <button className="ck-quitar" onClick={() => onBorrar(t)} aria-label={`Quitar ${t.texto}`}>✕</button>}
+    </li>
+  )
+
   return (
     <section className="dm-tarjeta">
       <h2>Mi checklist</h2>
-      <div className="ck-progreso">
-        <div><span style={{ width: `${(hechas / lista.length) * 100}%` }} /></div>
-        <b>{hechas}/{lista.length}</b>
+      {total > 0 && (
+        <div className="ck-progreso">
+          <div><span style={{ width: `${(hechas / total) * 100}%` }} /></div>
+          <b>{hechas}/{total}</b>
+        </div>
+      )}
+
+      {lista.length > 0 && (
+        <div className="ck-grupo de-alicia">
+          <p className="ck-grupo-titulo">💙 Lo que te pidió Alicia</p>
+          {todasAlicia && <p className="ck-lista-todo">¡Lista con lo de Alicia! Ella ya lo sabe 💙</p>}
+          <ul className="ck-lista">{lista.map((t) => <Item key={t.id} t={t} onMarcar={marcar} />)}</ul>
+        </div>
+      )}
+
+      <div className="ck-grupo mias">
+        <p className="ck-grupo-titulo">✍️ Mis pendientes</p>
+        {mias.length > 0 && <ul className="ck-lista">{mias.map((t) => <Item key={t.id} t={t} onMarcar={marcarMia} onBorrar={borrar} />)}</ul>}
+        <form className="ck-agregar" onSubmit={agregar}>
+          <input value={nueva} maxLength={200} onChange={(e) => setNueva(e.target.value)} placeholder="Agrega algo tuyo, ej. cita de uñas" />
+          <button disabled={!nueva.trim() || guardando}>＋</button>
+        </form>
       </div>
-      {todas && <p className="ck-lista-todo">¡Lista! Alicia ya lo sabe 💙</p>}
-      <ul className="ck-lista">
-        {lista.map((t) => (
-          <li key={t.id}>
-            <button className={t.hecha ? 'hecha' : ''} onClick={() => marcar(t)}>
-              <span className="ck-caja">{t.hecha ? '✓' : ''}</span>
-              <span className="ck-texto">
-                <span>{t.texto}</span>
-                {t.nota && <small>{t.nota}</small>}
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      <p className="dm-ayuda">Marca lo que ya tengas. Alicia ve tu avance y así nadie te tiene que andar preguntando ♡</p>
+      <p className="dm-ayuda">Lo de Alicia ella lo ve para saber cómo vas. Tus pendientes son para ti ♡</p>
     </section>
   )
 }
@@ -269,7 +313,7 @@ export function AdminChecklist({ paleta }) {
   return (
     <section className="tarjeta">
       <h3>✅ Checklist de las chicas</h3>
-      <p className="ayuda">Ellas lo marcan desde su enlace. Aquí ves quién va al día.</p>
+      <p className="ayuda">Esta lista la ven todas y la marcan desde su enlace; aquí ves quién va al día. Además, cada una puede agregar sus propios pendientes (salen como "+2 suyas").</p>
 
       {chicas.length > 0 && tareas.length > 0 && (
         <div className="ck-resumen">
@@ -281,6 +325,9 @@ export function AdminChecklist({ paleta }) {
                 <span className="ck-nombre">{x.nombre.split(' ')[0]}</span>
                 <span className="ck-barra"><span style={{ width: `${(n / tareas.length) * 100}%`, background: n === tareas.length ? '#5BAE7E' : undefined }} /></span>
                 <b>{n}/{tareas.length}</b>
+                {d.damas_propias.some((q) => q.dama_id === x.id) && (
+                  <small className="ck-suyas">+{d.damas_propias.filter((q) => q.dama_id === x.id).length} suyas</small>
+                )}
               </div>
             )
           })}

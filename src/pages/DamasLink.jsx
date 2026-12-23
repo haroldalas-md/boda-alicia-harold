@@ -168,7 +168,7 @@ export default function DamasLink({ token, datos, onCerrar }) {
 
         <AgendaDamas agenda={v.agenda} />
 
-        <ChecklistDamas tareas={v.tareas} token={token} previa={!!datos} />
+        <ChecklistDamas tareas={v.tareas} propias={v.propias} token={token} previa={!!datos} />
 
         <button className="dm-boton-carta" onClick={() => setCarta(true)}>💌 Ver mi carta con todos los detalles</button>
         {v.si_en && <button className="dm-boton-carta" onClick={() => setFiesta(true)}>💍 Ver mi tarjeta de propuesta</button>}

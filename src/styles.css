@@ -684,7 +684,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--celeste); b
 
 /* ---- Checklist en la app ---- */
 .ck-resumen { display: grid; gap: 6px; margin: 4px 0 10px; }
-.ck-chica { display: grid; grid-template-columns: auto 74px 1fr auto; align-items: center; gap: 8px; font-size: .88rem; }
+.ck-chica { display: grid; grid-template-columns: auto 74px 1fr auto auto; align-items: center; gap: 8px; font-size: .88rem; }
 .ck-nombre { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ck-barra { height: 8px; border-radius: 99px; background: var(--celeste-suave, #EEF2F7); overflow: hidden; }
 .ck-barra span { display: block; height: 100%; background: var(--azul-osc, #2F4566); border-radius: 99px; }
@@ -884,3 +884,18 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--celeste); b
 
 @media (min-width: 768px) { .cv-ramo { transform: translateX(-50%) scale(1.45); transform-origin: bottom center; } .cv .pp-centro { padding-bottom: 200px; } }
 @media (min-width: 768px) and (max-height: 820px) { .cv-ramo { transform: translateX(-50%) scale(1.1); } .cv .pp-centro { padding-bottom: 150px; } }
+
+/* Checklist: lo de Alicia y lo propio */
+.ck-grupo { display: grid; gap: 8px; margin-top: 10px; }
+.ck-grupo-titulo { margin: 0; font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--p-osc, #2F4566); }
+.ck-grupo.de-alicia .ck-lista li > button:first-child { background: #fff; box-shadow: inset 3px 0 0 color-mix(in srgb, var(--principal, #8ABAD3) 80%, #2F4566); }
+.ck-grupo.mias .ck-lista li > button:first-child { background: rgba(255,255,255,.55); border: 1.5px dashed color-mix(in srgb, var(--principal, #8ABAD3) 55%, #fff); }
+.ck-grupo.mias .ck-caja { border-radius: 50%; }
+.ck-lista li { display: flex; align-items: center; gap: 6px; }
+.ck-lista li > button:first-child { flex: 1; min-width: 0; }
+.ck-lista .ck-quitar { flex: none; width: auto; border: 0; background: none; box-shadow: none; color: #B5AFA5; font-size: .9rem; padding: 8px; }
+.ck-agregar { display: flex; gap: 8px; }
+.ck-agregar input { flex: 1; min-width: 0; border: 1.5px solid color-mix(in srgb, var(--principal, #8ABAD3) 45%, #fff); border-radius: 14px; padding: 11px 12px; font-size: .95rem; background: #fff; }
+.ck-agregar button { flex: none; width: 46px; border: 0; border-radius: 14px; background: color-mix(in srgb, var(--principal, #8ABAD3) 70%, #2F4566); color: #fff; font-size: 1.3rem; }
+.ck-agregar button:disabled { opacity: .45; }
+.ck-suyas { font-size: .72rem; color: var(--gris); white-space: nowrap; }

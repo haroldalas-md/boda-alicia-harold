@@ -16,6 +16,7 @@ const TABLAS = {
   damas_agenda: { order: 'fecha', ascending: true },
   damas_tareas: { order: 'orden', ascending: true },
   damas_hechas: { order: 'hecha_en', ascending: true },
+  damas_propias: { order: 'created_at', ascending: true },
   vestidos: { order: 'orden', ascending: true },
   listas_compra: { order: 'orden', ascending: true },
   compras_items: { order: 'created_at', ascending: true },

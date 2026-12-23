@@ -399,6 +399,7 @@ export default function Damas({ ir }) {
     setPreview({
       etapa: 'dama', si_en: x?.si_en ?? new Date().toISOString(),
       agenda: [...d.damas_agenda].sort((a, b) => a.fecha.localeCompare(b.fecha)),
+      propias: x ? d.damas_propias.filter((q) => q.dama_id === x.id) : [],
       tareas: [...d.damas_tareas].sort((a, b) => a.orden - b.orden).map((t) => ({ ...t, hecha: !!x && d.damas_hechas.some((h) => h.dama_id === x.id && h.tarea_id === t.id) })),
       vestidos: [...d.vestidos].sort((a, b) => b.favorito - a.favorito), nombre: x?.nombre ?? 'Amiga', rol: x?.rol ?? 'Bridesmaid', color_id: x?.color_id ?? null, carta: x?.carta ?? null, fotos,
       paleta, config, grupo: d.damas.filter((g) => g.etapa === 'dama').map((g) => ({ nombre: g.nombre.split(' ')[0], color_id: g.color_id, rol: g.rol })),

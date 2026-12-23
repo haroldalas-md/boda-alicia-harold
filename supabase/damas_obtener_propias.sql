@@ -1,0 +1,43 @@
+create or replace function public.damas_obtener(p_token uuid)
+ returns json language plpgsql security definer set search_path to '' as $function$
+declare v public.damas;
+begin
+  select * into v from public.damas where token = p_token;
+  if not found then return null; end if;
+  update public.damas set vista_en = now() where id = v.id and vista_en is null;
+  if v.etapa = 'propuesta' then
+    return json_build_object(
+      'etapa', 'propuesta', 'nombre', v.nombre, 'mensajes', v.mensajes, 'confirmo_en', v.confirmo_en,
+      'fotos', (select coalesce(json_agg(json_build_object('path', f.path, 'pie', f.pie) order by f.orden, f.created_at), '[]'::json)
+                from public.damas_fotos f where f.dama_id = v.id),
+      'paleta', (select coalesce(json_agg(p.hex order by (p.rol = 'principal') desc, p.orden), '[]'::json) from public.paleta p),
+      'reunion', json_build_object(
+        'fecha', coalesce(v.reunion_fecha::text, (select nullif(valor, '') from public.ajustes where clave = 'damas_reunion_fecha')),
+        'hora', coalesce(nullif(v.reunion_hora, ''), (select nullif(valor, '') from public.ajustes where clave = 'damas_reunion_hora')),
+        'lugar', coalesce(nullif(v.reunion_lugar, ''), (select nullif(valor, '') from public.ajustes where clave = 'damas_reunion_lugar')),
+        'texto', (select nullif(valor, '') from public.ajustes where clave = 'damas_reunion_texto'))
+    );
+  end if;
+  return json_build_object(
+    'etapa', 'dama', 'nombre', v.nombre, 'rol', v.rol, 'color_id', v.color_id, 'carta', v.carta, 'si_en', v.si_en,
+    'vestidos', (select coalesce(json_agg(json_build_object('path', x.path, 'enlace', x.enlace, 'titulo', x.titulo, 'nota', x.nota,
+                   'color_id', x.color_id, 'favorito', x.favorito) order by x.favorito desc, x.orden, x.created_at desc), '[]'::json)
+                 from public.vestidos x),
+    'fotos', (select coalesce(json_agg(json_build_object('path', f.path, 'pie', f.pie) order by f.orden, f.created_at), '[]'::json)
+              from public.damas_fotos f where f.dama_id = v.id),
+    'paleta', (select coalesce(json_agg(json_build_object('id', p.id, 'nombre', p.nombre, 'hex', p.hex, 'pantone', p.pantone, 'rol', p.rol, 'nota', p.nota)
+                order by (p.rol = 'principal') desc, p.orden, p.created_at), '[]'::json) from public.paleta p),
+    'grupo', (select coalesce(json_agg(json_build_object('nombre', split_part(d.nombre, ' ', 1), 'color_id', d.color_id, 'rol', d.rol)
+                order by d.orden, d.created_at), '[]'::json) from public.damas d where d.etapa = 'dama'),
+    'agenda', (select coalesce(json_agg(json_build_object('id', a.id, 'titulo', a.titulo, 'fecha', a.fecha, 'hora', a.hora, 'lugar', a.lugar, 'nota', a.nota)
+                order by a.fecha, a.hora), '[]'::json) from public.damas_agenda a),
+    'tareas', (select coalesce(json_agg(json_build_object('id', t.id, 'texto', t.texto, 'nota', t.nota,
+                'hecha', exists (select 1 from public.damas_hechas h where h.dama_id = v.id and h.tarea_id = t.id))
+                order by t.orden, t.created_at), '[]'::json) from public.damas_tareas t),
+    'propias', (select coalesce(json_agg(json_build_object('id', q.id, 'texto', q.texto, 'hecha', q.hecha) order by q.created_at), '[]'::json)
+                from public.damas_propias q where q.dama_id = v.id),
+    'config', (select coalesce(json_object_agg(clave, valor), '{}'::json) from public.ajustes
+               where clave like 'damas\_%' or clave like 'carta\_%' or clave like 'tarjeta\_%'
+                  or clave in ('inv_hora', 'inv_lugar', 'inv_itinerario', 'inv_vestimenta', 'inv_formato', 'inv_maps_url'))
+  );
+end; $function$;
