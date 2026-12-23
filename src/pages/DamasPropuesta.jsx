@@ -98,7 +98,7 @@ export default function DamasPropuesta({ v, token, previa }) {
         <div className="pp-centro cv-final" key="final">
           <p className="cv-caps entra">para</p>
           <h1 className="cv-nombre chico entra">{nombre}</h1>
-          <p className="cv-texto entra">{r.texto || 'Tengo algo muy especial que preguntarte, y quiero hacerlo en persona.'}</p>
+          <p className="cv-texto entra">{(r.texto || 'Tengo algo muy especial que preguntarte, y quiero hacerlo en persona.').replace(/\s*¿?\s*nos vemos\s*\??\s*$/i, '')}</p>
           <p className="cv-pregunta entra">¿Nos vemos?</p>
           {f ? (
             <div className="cv-fecha entra">

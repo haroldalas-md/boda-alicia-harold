@@ -53,8 +53,8 @@ export default function Acuarela({ color = '#9BB3CF', semilla = 3 }) {
     `color-mix(in srgb, ${color} 45%, #ffffff)`,
   ]
 
-  return (
-    <svg className="acuarela" viewBox="0 0 100 200" preserveAspectRatio="xMidYMid slice" aria-hidden>
+  const capa = (clase, vb, alinear) => (
+    <svg className={`acuarela ${clase}`} viewBox={vb} preserveAspectRatio={`${alinear} slice`} aria-hidden>
       <defs>
         <filter id="acuarela-borde" x="-20%" y="-20%" width="140%" height="140%">
           <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="4" seed={semilla} result="ruido" />
@@ -94,5 +94,14 @@ export default function Acuarela({ color = '#9BB3CF', semilla = 3 }) {
         ))}
       </g>
     </svg>
+  )
+
+  // Dos capas: la franja de arriba pegada arriba y la de abajo pegada abajo,
+  // así se ve bien en teléfono, iPad horizontal y computadora
+  return (
+    <>
+      {capa('arriba', '0 0 100 46', 'xMidYMin')}
+      {capa('abajo', '0 154 100 46', 'xMidYMax')}
+    </>
   )
 }
