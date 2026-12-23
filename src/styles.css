@@ -899,3 +899,18 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--celeste); b
 .ck-agregar button { flex: none; width: 46px; border: 0; border-radius: 14px; background: color-mix(in srgb, var(--principal, #8ABAD3) 70%, #2F4566); color: #fff; font-size: 1.3rem; }
 .ck-agregar button:disabled { opacity: .45; }
 .ck-suyas { font-size: .72rem; color: var(--gris); white-space: nowrap; }
+
+/* Fechas opcionales en el checklist */
+.ck-fecha { font-weight: 600; color: var(--p-osc, #2F4566) !important; }
+.ck-fecha.pronto { color: #A86A12 !important; }
+.ck-fecha.vencida { color: #B3412F !important; }
+.ck-fecha-btn { position: relative; flex: none; display: inline-flex; align-items: center; gap: 2px; padding: 6px 9px; border-radius: 99px; font-size: .78rem; font-weight: 600; white-space: nowrap;
+  background: color-mix(in srgb, var(--principal, #8ABAD3) 22%, #fff); color: var(--p-osc, var(--azul-osc, #2F4566)); cursor: pointer; overflow: hidden; }
+.ck-fecha-btn.vacia { background: transparent; opacity: .7; padding: 6px; font-size: .95rem; }
+.ck-fecha-btn.pronto { background: #FBEBCB; color: #8A5A10; }
+.ck-fecha-btn.vencida { background: #F8DCD6; color: #9E3424; }
+.ck-fecha-btn.grande { padding: 0 10px; border-radius: 14px; font-size: 1rem; }
+.ck-fecha-btn input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; border: 0; padding: 0; }
+.ck-aviso { margin: 0; font-size: .82rem; color: #9E3424; }
+.ck-atrasada { color: #B3412F; font-weight: 700; }
+.ck-admin li .ck-fecha-btn { margin-left: auto; }

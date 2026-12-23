@@ -153,10 +153,25 @@ export function AgendaDamas({ agenda = [] }) {
 
 // ---------------- 8) Checklist ----------------
 
+const MESES_CK = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
+const diasHasta = (f) => Math.round((new Date(`${f}T00:00:00`) - new Date(`${hoyISO()}T00:00:00`)) / 864e5)
+export function etiquetaFecha(f, hecha) {
+  if (!f) return null
+  const corta = `${Number(f.slice(8))} ${MESES_CK[Number(f.slice(5, 7)) - 1]}`
+  if (hecha) return { texto: corta, clase: '' }
+  const n = diasHasta(f)
+  if (n < 0) return { texto: `${corta} · venció hace ${-n} ${-n === 1 ? 'día' : 'días'}`, clase: 'vencida' }
+  if (n === 0) return { texto: `${corta} · ¡es hoy!`, clase: 'pronto' }
+  if (n === 1) return { texto: `${corta} · mañana`, clase: 'pronto' }
+  return { texto: `${corta} · en ${n} días`, clase: n <= 7 ? 'pronto' : '' }
+}
+const porFecha = (a, b) => (a.fecha || '9999').localeCompare(b.fecha || '9999')
+
 export function ChecklistDamas({ tareas = [], propias = [], token, previa }) {
   const [lista, setLista] = useState(tareas)
   const [mias, setMias] = useState(propias)
   const [nueva, setNueva] = useState('')
+  const [fechaNueva, setFechaNueva] = useState('')
   const [guardando, setGuardando] = useState(false)
   const total = lista.length + mias.length
   const hechas = lista.filter((t) => t.hecha).length + mias.filter((t) => t.hecha).length
@@ -180,29 +195,43 @@ export function ChecklistDamas({ tareas = [], propias = [], token, previa }) {
     e.preventDefault()
     const texto = nueva.trim()
     if (!texto || guardando) return
-    if (previa) { setMias((l) => [...l, { id: `p${Date.now()}`, texto, hecha: false }]); setNueva(''); return }
+    if (previa) { setMias((l) => [...l, { id: `p${Date.now()}`, texto, hecha: false, fecha: fechaNueva || null }]); setNueva(''); setFechaNueva(''); return }
     setGuardando(true)
-    const { data, error } = await supabase.rpc('damas_propia_agregar', { p_token: token, p_texto: texto })
+    const { data, error } = await supabase.rpc('damas_propia_agregar', { p_token: token, p_texto: texto, p_fecha: fechaNueva || null })
     setGuardando(false)
-    if (!error && data) { setMias((l) => [...l, data]); setNueva('') }
+    if (!error && data) { setMias((l) => [...l, data]); setNueva(''); setFechaNueva('') }
+  }
+  async function cambiarFecha(t, fecha) {
+    setMias((l) => l.map((x) => (x.id === t.id ? { ...x, fecha: fecha || null } : x)))
+    if (!previa) await supabase.rpc('damas_propia_fecha', { p_token: token, p_id: t.id, p_fecha: fecha || null })
   }
   async function borrar(t) {
     setMias((l) => l.filter((x) => x.id !== t.id))
     if (!previa) await supabase.rpc('damas_propia_borrar', { p_token: token, p_id: t.id })
   }
 
-  const Item = ({ t, onMarcar, onBorrar }) => (
-    <li>
-      <button className={t.hecha ? 'hecha' : ''} onClick={() => onMarcar(t)}>
-        <span className="ck-caja">{t.hecha ? '✓' : ''}</span>
-        <span className="ck-texto">
-          <span>{t.texto}</span>
-          {t.nota && <small>{t.nota}</small>}
-        </span>
-      </button>
-      {onBorrar && <button className="ck-quitar" onClick={() => onBorrar(t)} aria-label={`Quitar ${t.texto}`}>✕</button>}
-    </li>
-  )
+  const Item = ({ t, onMarcar, onBorrar, onFecha }) => {
+    const ef = etiquetaFecha(t.fecha, t.hecha)
+    return (
+      <li>
+        <button className={t.hecha ? 'hecha' : ''} onClick={() => onMarcar(t)}>
+          <span className="ck-caja">{t.hecha ? '✓' : ''}</span>
+          <span className="ck-texto">
+            <span>{t.texto}</span>
+            {t.nota && <small>{t.nota}</small>}
+            {ef && !onFecha && <small className={`ck-fecha ${ef.clase}`}>📅 {ef.texto}</small>}
+          </span>
+        </button>
+        {onFecha && (
+          <label className={`ck-fecha-btn ${ef ? ef.clase : 'vacia'}`} title="Fecha (opcional)">
+            {ef ? `📅 ${ef.texto.split(' · ')[0]}` : '📅'}
+            <input type="date" value={t.fecha || ''} onChange={(e) => onFecha(t, e.target.value)} aria-label={`Fecha para ${t.texto}`} />
+          </label>
+        )}
+        {onBorrar && <button className="ck-quitar" onClick={() => onBorrar(t)} aria-label={`Quitar ${t.texto}`}>✕</button>}
+      </li>
+    )
+  }
 
   return (
     <section className="dm-tarjeta">
@@ -218,15 +247,20 @@ export function ChecklistDamas({ tareas = [], propias = [], token, previa }) {
         <div className="ck-grupo de-alicia">
           <p className="ck-grupo-titulo">💙 Lo que te pidió Alicia</p>
           {todasAlicia && <p className="ck-lista-todo">¡Lista con lo de Alicia! Ella ya lo sabe 💙</p>}
-          <ul className="ck-lista">{lista.map((t) => <Item key={t.id} t={t} onMarcar={marcar} />)}</ul>
+          <ul className="ck-lista">{[...lista].sort(porFecha).map((t) => <Item key={t.id} t={t} onMarcar={marcar} />)}</ul>
         </div>
       )}
 
       <div className="ck-grupo mias">
         <p className="ck-grupo-titulo">✍️ Mis pendientes</p>
-        {mias.length > 0 && <ul className="ck-lista">{mias.map((t) => <Item key={t.id} t={t} onMarcar={marcarMia} onBorrar={borrar} />)}</ul>}
+        {mias.length > 0 && <ul className="ck-lista">{[...mias].sort(porFecha).map((t) => <Item key={t.id} t={t} onMarcar={marcarMia} onBorrar={borrar} onFecha={cambiarFecha} />)}</ul>}
+        {mias.some((t) => t.fecha && !t.hecha && etiquetaFecha(t.fecha, false)?.clase === 'vencida') && <p className="ck-aviso">Tienes algo vencido; cámbiale la fecha si se movió ♡</p>}
         <form className="ck-agregar" onSubmit={agregar}>
           <input value={nueva} maxLength={200} onChange={(e) => setNueva(e.target.value)} placeholder="Agrega algo tuyo, ej. cita de uñas" />
+          <label className={`ck-fecha-btn grande ${fechaNueva ? '' : 'vacia'}`} title="Fecha (opcional)">
+            {fechaNueva ? `📅 ${etiquetaFecha(fechaNueva, true).texto}` : '📅'}
+            <input type="date" value={fechaNueva} min={hoyISO()} onChange={(e) => setFechaNueva(e.target.value)} aria-label="Fecha (opcional)" />
+          </label>
           <button disabled={!nueva.trim() || guardando}>＋</button>
         </form>
       </div>
@@ -300,7 +334,7 @@ export function AdminChecklist({ paleta }) {
   const [nueva, setNueva] = useState('')
   const [editando, setEditando] = useState(null)
   const chicas = d.damas.filter((x) => x.etapa === 'dama')
-  const tareas = [...d.damas_tareas].sort((a, b) => a.orden - b.orden)
+  const tareas = [...d.damas_tareas].sort((a, b) => (a.fecha || '9999').localeCompare(b.fecha || '9999') || a.orden - b.orden)
   const hecho = (dama, t) => d.damas_hechas.some((h) => h.dama_id === dama && h.tarea_id === t)
   const colorDe = (x) => paleta.find((p) => p.id === x.color_id)?.hex || '#CFC8BE'
 
@@ -319,12 +353,13 @@ export function AdminChecklist({ paleta }) {
         <div className="ck-resumen">
           {chicas.map((x) => {
             const n = tareas.filter((t) => hecho(x.id, t.id)).length
+            const atrasadas = tareas.filter((t) => t.fecha && t.fecha < hoyISO() && !hecho(x.id, t.id)).length
             return (
               <div key={x.id} className="ck-chica">
                 <span className="dm-punto" style={{ background: colorDe(x) }} />
                 <span className="ck-nombre">{x.nombre.split(' ')[0]}</span>
                 <span className="ck-barra"><span style={{ width: `${(n / tareas.length) * 100}%`, background: n === tareas.length ? '#5BAE7E' : undefined }} /></span>
-                <b>{n}/{tareas.length}</b>
+                <b>{n}/{tareas.length}{atrasadas > 0 && <span className="ck-atrasada"> · ⚠️ {atrasadas}</span>}</b>
                 {d.damas_propias.some((q) => q.dama_id === x.id) && (
                   <small className="ck-suyas">+{d.damas_propias.filter((q) => q.dama_id === x.id).length} suyas</small>
                 )}
@@ -352,6 +387,10 @@ export function AdminChecklist({ paleta }) {
                   </small>
                 </button>
               )}
+              <label className={`ck-fecha-btn ${t.fecha ? (etiquetaFecha(t.fecha, false)?.clase || '') : 'vacia'}`} title="Fecha límite (opcional)">
+                {t.fecha ? `📅 ${etiquetaFecha(t.fecha, true).texto}` : '📅'}
+                <input type="date" value={t.fecha || ''} onChange={(e) => d.editar('damas_tareas', t.id, { fecha: e.target.value || null })} aria-label={`Fecha para ${t.texto}`} />
+              </label>
               <button className="btn-icono" aria-label={`Quitar ${t.texto}`} onClick={async () => { if (confirm(`¿Quitar "${t.texto}"?`)) await d.borrar('damas_tareas', t.id) }}>✕</button>
             </li>
           )
