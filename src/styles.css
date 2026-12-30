@@ -1072,3 +1072,21 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--celeste); b
 .cv-pequeno { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1rem; margin: 4px 0 0; opacity: .8; }
 .cv-acepto { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .cv-acepto .pp-listo { font-family: 'Pinyon Script', cursive; font-size: 2.6rem; line-height: 1.2; margin: 0; }
+
+/* Acomodar fotos al imprimir */
+.ajustable { cursor: pointer; position: relative; }
+@media screen { .ajustable:hover::after { content: '✋ Acomodar'; position: absolute; inset: auto 6px 6px auto; background: rgba(255,255,255,.9); color: #2F4566;
+  font: 600 10px 'Montserrat', sans-serif; padding: 3px 7px; border-radius: 99px; } }
+.pz-tira-foto, .tj-foto { position: relative; }
+.pz-tira-foto img, .tj-foto img { background: #fff; }
+.imp-tip { margin: 0; font-size: .9rem; color: var(--azul-osc); font-weight: 600; }
+.aj-fondo { position: fixed; inset: 0; z-index: 200; background: rgba(20,30,45,.55); display: grid; place-items: center; padding: 16px; }
+.aj-hoja { width: min(440px, 100%); background: #fff; border-radius: 20px; padding: 18px; display: grid; gap: 12px; max-height: 92vh; overflow: auto; }
+.aj-hoja h3 { margin: 0; }
+.aj-marco { width: 100%; overflow: hidden; border-radius: 6px; background: #fff; outline: 1px solid #DDD7CC; touch-action: none; cursor: grab; position: relative; }
+.aj-marco:active { cursor: grabbing; }
+.aj-marco.completa { cursor: default; background: repeating-conic-gradient(#F3F1EC 0 25%, #fff 0 50%) 0 0 / 16px 16px; }
+.aj-marco img { width: 100%; height: 100%; display: block; filter: grayscale(1) contrast(1.06); user-select: none; -webkit-user-drag: none; pointer-events: none; }
+.aj-zoom { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; font-size: .9rem; }
+.aj-botones { display: flex; justify-content: space-between; align-items: center; }
+.pz-tira-foto img, .tj-foto img { position: absolute; inset: 0; }

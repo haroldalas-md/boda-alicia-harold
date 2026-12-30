@@ -1,10 +1,19 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import '@fontsource/bodoni-moda/500.css'
 import '@fontsource/pinyon-script/400.css'
 import { urlFotoDama } from '../lib/files'
 import { useAjustes } from './Invitados'
 import { Tarjeta } from './DamasTarjeta'
+import { supabase } from '../lib/supabase'
+
+// ---------- Encuadre de cada foto (posición, zoom, completa) ----------
+export const ENCUADRE_BASE = { x: 50, y: 50, z: 1, completa: false }
+export function estiloFoto(enc) {
+  const e = { ...ENCUADRE_BASE, ...(enc || {}) }
+  if (e.completa) return { objectFit: 'contain', objectPosition: 'center', transform: 'none' }
+  return { objectFit: 'cover', objectPosition: `${e.x}% ${e.y}%`, transform: e.z !== 1 ? `scale(${e.z})` : 'none', transformOrigin: `${e.x}% ${e.y}%` }
+}
 
 export const PIEZAS = [
   { valor: 'carta', label: '💌 Carta personal', ancho: 3.7, alto: 8.6, porHoja: 2 },
@@ -39,7 +48,7 @@ export function PiezaCarta({ dama, cfg }) {
   )
 }
 
-export function PiezaTira({ dama, fotos, cfg }) {
+export function PiezaTira({ dama, fotos, cfg, onFoto }) {
   const linea = (cfg.impresa_linea || '¿Quieres ser mi').toLowerCase()
   const palabra = palabraDe(dama, cfg).toLowerCase()
   const textos = [nombreCorto(dama), linea, `${palabra}?`]
@@ -47,8 +56,8 @@ export function PiezaTira({ dama, fotos, cfg }) {
     <article className="pz pz-tira" style={{ background: cfg.impresa_papel || '#FFFFFF' }}>
       {[0, 1, 2, 3].map((i) => (
         <div key={i} className="pz-tira-bloque">
-          <div className="pz-tira-foto">
-            {fotos[i] ? <img src={urlFotoDama(fotos[i].path)} alt="" /> : <span>foto {i + 1}</span>}
+          <div className={`pz-tira-foto ${onFoto && fotos[i] ? 'ajustable' : ''}`} onClick={() => fotos[i] && onFoto?.(fotos[i], 1.28)}>
+            {fotos[i] ? <img src={urlFotoDama(fotos[i].path)} alt="" style={estiloFoto(fotos[i].encuadre)} /> : <span>foto {i + 1}</span>}
           </div>
           {i < 3 && <p className={`pz-script ${i === 0 ? 'pz-tira-nombre' : 'pz-tira-linea'}`}>{textos[i]}</p>}
         </div>
@@ -67,12 +76,12 @@ export function PiezaTarjeta({ dama, cfg }) {
   )
 }
 
-function Pieza({ tipo, dama, fotos, cfg, principal }) {
+function Pieza({ tipo, dama, fotos, cfg, principal, onFoto }) {
   if (tipo === 'carta') return <PiezaCarta dama={dama} cfg={cfg} />
-  if (tipo === 'tira') return <PiezaTira dama={dama} fotos={fotos} cfg={cfg} />
+  if (tipo === 'tira') return <PiezaTira dama={dama} fotos={fotos} cfg={cfg} onFoto={onFoto} />
   if (tipo === 'tarjeta') return <PiezaTarjeta dama={dama} cfg={cfg} />
   const foto = fotos[0] ? urlFotoDama(fotos[0].path) : null
-  return <Tarjeta nombre={nombreCorto(dama)} foto={foto} cfg={cfg} principal={principal} />
+  return <Tarjeta nombre={nombreCorto(dama)} foto={foto} cfg={cfg} principal={principal} estiloFoto={fotos[0] ? estiloFoto(fotos[0].encuadre) : undefined} onFoto={fotos[0] && onFoto ? () => onFoto(fotos[0], 1.62) : undefined} />
 }
 
 // ---------- Vista para imprimir ----------
@@ -86,8 +95,15 @@ export default function VistaImpresa({ damas, todasLasFotos, paleta = [], onCerr
   const claves = ['impresa_linea', 'impresa_palabra', 'impresa_fecha', 'impresa_papel']
   const [f, setF] = useState(() => Object.fromEntries(claves.map((k) => [k, cfg[k] ?? ''])))
   const [msg, setMsg] = useState(null)
+  const [encuadres, setEncuadres] = useState({}) // cambios hechos aquí, por id de foto
+  const [ajustando, setAjustando] = useState(null) // { foto, aspecto }
+  const fotosTodas = todasLasFotos.map((x) => (encuadres[x.id] ? { ...x, encuadre: encuadres[x.id] } : x))
   const principal = (paleta.find((c) => c.rol === 'principal') || paleta[0])?.hex
   const pieza = PIEZAS.find((p) => p.valor === tipo)
+  async function guardarEncuadre(foto, enc) {
+    setEncuadres((m) => ({ ...m, [foto.id]: enc }))
+    await supabase.from('damas_fotos').update({ encuadre: enc }).eq('id', foto.id)
+  }
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }))
   const todoCfg = { ...cfg, ...f }
 
@@ -124,6 +140,7 @@ export default function VistaImpresa({ damas, todasLasFotos, paleta = [], onCerr
           {damas.length > 1 ? `${damas.length} chicas · ` : ''}{hojas.length} {hojas.length === 1 ? 'hoja' : 'hojas'} tamaño carta
           {pieza.porHoja > 1 ? ` · ${pieza.porHoja} por hoja para recortar` : ''}. Imprime en cartulina blanca o marfil.
         </p>
+        {(tipo === 'tira' || tipo === 'foto') && <p className="imp-tip">👆 Toca una foto para acomodarla dentro del marco.</p>}
         <label className="imp-check"><input type="checkbox" checked={cortes} onChange={(e) => setCortes(e.target.checked)} /> Líneas suaves para recortar</label>
         {!editar ? (
           <button className="enlace" onClick={() => setEditar(true)}>✏️ Cambiar textos, fecha o papel (para todas)</button>
@@ -150,14 +167,81 @@ export default function VistaImpresa({ damas, todasLasFotos, paleta = [], onCerr
           <section className={`imp-hoja imp-${tipo} ${cortes ? 'con-cortes' : ''}`}>
             {grupo.map((d) => (
               <div key={d.id} className="imp-lugar" style={{ width: `${pieza.ancho}in`, height: `${pieza.alto}in` }}>
-                <Pieza tipo={tipo} dama={d} fotos={fotosImpresas(d, todasLasFotos)} cfg={todoCfg} principal={principal} />
+                <Pieza tipo={tipo} dama={d} fotos={fotosImpresas(d, fotosTodas)} cfg={todoCfg} principal={principal}
+                  onFoto={(foto, aspecto) => setAjustando({ foto: fotosTodas.find((x) => x.id === foto.id) || foto, aspecto })} />
               </div>
             ))}
           </section>
         </div>
       ))}
+      {ajustando && (
+        <AjustarFoto
+          foto={ajustando.foto}
+          aspecto={ajustando.aspecto}
+          onCerrar={() => setAjustando(null)}
+          onGuardar={async (enc) => { await guardarEncuadre(ajustando.foto, enc); setAjustando(null) }}
+        />
+      )}
     </div>,
     document.body,
+  )
+}
+
+/** Mover y acercar la foto dentro del marco, o mostrarla completa */
+function AjustarFoto({ foto, aspecto, onCerrar, onGuardar }) {
+  const [e, setE] = useState({ ...ENCUADRE_BASE, ...(foto.encuadre || {}) })
+  const [guardando, setGuardando] = useState(false)
+  const marco = useRef(null)
+  const arrastre = useRef(null)
+  const lim = (v) => Math.max(0, Math.min(100, v))
+
+  function bajar(ev) {
+    if (e.completa) return
+    ev.currentTarget.setPointerCapture(ev.pointerId)
+    arrastre.current = { x: ev.clientX, y: ev.clientY, ex: e.x, ey: e.y }
+  }
+  function mover(ev) {
+    const a = arrastre.current
+    if (!a || !marco.current) return
+    const r = marco.current.getBoundingClientRect()
+    // Arrastrar la foto a la derecha muestra lo que está a la izquierda
+    const k = 140 / e.z
+    setE((x) => ({ ...x, x: lim(a.ex - ((ev.clientX - a.x) / r.width) * k), y: lim(a.ey - ((ev.clientY - a.y) / r.height) * k) }))
+  }
+  const soltar = () => { arrastre.current = null }
+
+  return (
+    <div className="aj-fondo no-imprimir" onClick={onCerrar}>
+      <div className="aj-hoja" onClick={(ev) => ev.stopPropagation()}>
+        <h3>Acomodar la foto</h3>
+        <p className="ayuda">{e.completa ? 'Se ve la foto entera; los bordes quedan en blanco.' : 'Arrastra la foto con el dedo para moverla y usa la barra para acercarla.'}</p>
+        <div
+          ref={marco}
+          className={`aj-marco ${e.completa ? 'completa' : ''}`}
+          style={{ aspectRatio: aspecto }}
+          onPointerDown={bajar}
+          onPointerMove={mover}
+          onPointerUp={soltar}
+          onPointerCancel={soltar}
+        >
+          <img src={urlFotoDama(foto.path)} alt="" style={estiloFoto(e)} draggable={false} />
+        </div>
+        <div className="dm-elegir">
+          <button className={`dm-op ${!e.completa ? 'activo' : ''}`} onClick={() => setE((x) => ({ ...x, completa: false }))}>✂️ Llenar el marco</button>
+          <button className={`dm-op ${e.completa ? 'activo' : ''}`} onClick={() => setE((x) => ({ ...x, completa: true }))}>🖼️ Foto completa</button>
+        </div>
+        {!e.completa && (
+          <label className="aj-zoom">
+            <span>🔍 Acercar</span>
+            <input type="range" min="1" max="3" step="0.05" value={e.z} onChange={(ev) => setE((x) => ({ ...x, z: Number(ev.target.value) }))} />
+          </label>
+        )}
+        <div className="aj-botones">
+          <button className="enlace" onClick={() => setE({ ...ENCUADRE_BASE })}>↺ Como estaba</button>
+          <button className="btn" disabled={guardando} onClick={async () => { setGuardando(true); await onGuardar(e) }}>{guardando ? 'Guardando…' : 'Listo'}</button>
+        </div>
+      </div>
+    </div>
   )
 }
 

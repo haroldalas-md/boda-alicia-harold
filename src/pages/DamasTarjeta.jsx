@@ -12,7 +12,7 @@ export const TEXTO_TARJETA =
 const tintaDe = (hex) => `color-mix(in srgb, ${hex} 42%, #1E2B44)`
 
 /** Tarjeta 5×7 "¿Quieres ser mi bridesmaid?" — foto en blanco y negro, letras grandes y caligrafía */
-export function Tarjeta({ nombre, foto, cfg = {}, principal = '#9BB3CF' }) {
+export function Tarjeta({ nombre, foto, cfg = {}, principal = '#9BB3CF', estiloFoto, onFoto }) {
   const tinta = tintaDe(cfg.tarjeta_tinta || principal)
   const titulo = cfg.tarjeta_titulo || 'Bridesmaid'
   return (
@@ -20,7 +20,7 @@ export function Tarjeta({ nombre, foto, cfg = {}, principal = '#9BB3CF' }) {
       <p className="tj-para">{cfg.tarjeta_para || 'Para mi mejor amiga'}</p>
       <h1 className="tj-nombre">{nombre}</h1>
       {foto ? (
-        <div className="tj-foto"><img src={foto} alt="" /></div>
+        <div className={`tj-foto ${onFoto ? 'ajustable' : ''}`} onClick={onFoto}><img src={foto} alt="" style={estiloFoto} /></div>
       ) : (
         <div className="tj-foto tj-sin-foto">Agrega una foto de ustedes en su ficha</div>
       )}
