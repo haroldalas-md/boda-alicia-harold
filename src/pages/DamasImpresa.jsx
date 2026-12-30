@@ -4,7 +4,7 @@ import '@fontsource/bodoni-moda/500.css'
 import '@fontsource/pinyon-script/400.css'
 import { urlFotoDama } from '../lib/files'
 import { useAjustes } from './Invitados'
-import { Tarjeta, ASPECTO_TARJETA } from './DamasTarjeta'
+import { Tarjeta, ASPECTO_TARJETA, TEXTO_TARJETA } from './DamasTarjeta'
 import { supabase } from '../lib/supabase'
 
 // ---------- Encuadre de cada foto (posición, zoom, completa) ----------
@@ -92,7 +92,7 @@ export default function VistaImpresa({ damas, todasLasFotos, paleta = [], onCerr
   const [tipo, setTipo] = useState(cfg.impresa_pieza || 'carta')
   const [cortes, setCortes] = useState(true)
   const [editar, setEditar] = useState(false)
-  const claves = ['impresa_linea', 'impresa_palabra', 'impresa_fecha', 'impresa_papel']
+  const claves = ['impresa_linea', 'impresa_palabra', 'impresa_fecha', 'impresa_papel', 'tarjeta_para', 'tarjeta_titulo', 'tarjeta_texto', 'tarjeta_fecha']
   const [f, setF] = useState(() => Object.fromEntries(claves.map((k) => [k, cfg[k] ?? ''])))
   const [msg, setMsg] = useState(null)
   const [encuadres, setEncuadres] = useState({}) // cambios hechos aquí, por id de foto
@@ -146,10 +146,18 @@ export default function VistaImpresa({ damas, todasLasFotos, paleta = [], onCerr
           <button className="enlace" onClick={() => setEditar(true)}>✏️ Cambiar textos, fecha o papel (para todas)</button>
         ) : (
           <div className="tj-editor">
+            {tipo === 'foto' ? (<>
+              <label>Arriba<input value={f.tarjeta_para} placeholder="Para mi mejor amiga" onChange={set('tarjeta_para')} /></label>
+              <label>Palabra en caligrafía<input value={f.tarjeta_titulo} placeholder="Bridesmaid" onChange={set('tarjeta_titulo')} /></label>
+              <label>Mensaje<textarea rows={4} value={f.tarjeta_texto} placeholder={TEXTO_TARJETA} onChange={set('tarjeta_texto')} /></label>
+              <p className="ayuda">Corto se ve mejor: 2 o 3 líneas.</p>
+              <label>Fecha<input value={f.tarjeta_fecha} placeholder="24 de abril 2027" onChange={set('tarjeta_fecha')} /></label>
+            </>) : (<>
             <label>Frase<input value={f.impresa_linea} placeholder="¿Quieres ser mi" onChange={set('impresa_linea')} /></label>
             <label>Palabra en caligrafía<input value={f.impresa_palabra} placeholder="Bridesmaid" onChange={set('impresa_palabra')} /></label>
             <p className="ayuda">A la que tenga el rol "Maid of honor" le sale "Maid of Honor" sola.</p>
             <label>Fecha<input value={f.impresa_fecha} placeholder="24 · 04 · 27" onChange={set('impresa_fecha')} /></label>
+            </>)}
             <span className="tj-etiqueta">Color del papel en pantalla</span>
             <div className="dm-elegir">
               {['#FFFFFF', '#FBF8F1', '#F4F1EA'].map((h) => (
