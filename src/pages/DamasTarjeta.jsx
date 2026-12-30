@@ -4,6 +4,10 @@ import '@fontsource/bodoni-moda/500.css'
 import '@fontsource/pinyon-script/400.css'
 import { urlFotoDama } from '../lib/files'
 import { useAjustes } from './Invitados'
+import Hortensia from '../components/Hortensia'
+import { SelloDibujo } from './InvitacionPartes'
+
+export const ASPECTO_TARJETA = 1.3
 
 export const TEXTO_TARJETA =
   'Has sido una parte muy especial de mi vida y no me imagino mi gran día sin ti a mi lado. Tu amor y tu apoyo significan todo para mí.'
@@ -17,17 +21,22 @@ export function Tarjeta({ nombre, foto, cfg = {}, principal = '#9BB3CF', estiloF
   const titulo = cfg.tarjeta_titulo || 'Bridesmaid'
   return (
     <article className="tj" style={{ background: cfg.tarjeta_fondo || '#EDEBE9', '--tinta': tinta }}>
+      <Hortensia className="tj-flor tj-flor-arriba" color="#8ABAD3" semilla={3} />
+      <Hortensia className="tj-flor tj-flor-abajo" color="#8ABAD3" semilla={8} />
       <p className="tj-para">{cfg.tarjeta_para || 'Para mi mejor amiga'}</p>
       <h1 className="tj-nombre">{nombre}</h1>
       {foto ? (
-        <div className={`tj-foto ${onFoto ? 'ajustable' : ''}`} onClick={onFoto}><img src={foto} alt="" style={estiloFoto} /></div>
+        <div className="tj-arco"><div className={`tj-foto ${onFoto ? 'ajustable' : ''}`} onClick={onFoto}><img src={foto} alt="" style={estiloFoto} /></div></div>
       ) : (
-        <div className="tj-foto tj-sin-foto">Agrega una foto de ustedes en su ficha</div>
+        <div className="tj-arco"><div className="tj-foto tj-sin-foto">Agrega una foto de ustedes en su ficha</div></div>
       )}
       <p className="tj-grande">¿Quieres<br />ser mi</p>
       <p className={`tj-script ${titulo.length > 11 ? 'larga' : ''}`}>{titulo}?</p>
       <p className="tj-texto">{cfg.tarjeta_texto || TEXTO_TARJETA}</p>
-      <p className="tj-fecha">{cfg.tarjeta_fecha || '24 de abril 2027'}</p>
+      <div className="tj-pie">
+        <SelloDibujo className="tj-sello" />
+        <p className="tj-fecha">{cfg.tarjeta_fecha || '24 de abril 2027'}</p>
+      </div>
     </article>
   )
 }

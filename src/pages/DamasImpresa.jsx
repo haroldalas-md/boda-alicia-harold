@@ -4,7 +4,7 @@ import '@fontsource/bodoni-moda/500.css'
 import '@fontsource/pinyon-script/400.css'
 import { urlFotoDama } from '../lib/files'
 import { useAjustes } from './Invitados'
-import { Tarjeta } from './DamasTarjeta'
+import { Tarjeta, ASPECTO_TARJETA } from './DamasTarjeta'
 import { supabase } from '../lib/supabase'
 
 // ---------- Encuadre de cada foto (posición, zoom, completa) ----------
@@ -81,7 +81,7 @@ function Pieza({ tipo, dama, fotos, cfg, principal, onFoto }) {
   if (tipo === 'tira') return <PiezaTira dama={dama} fotos={fotos} cfg={cfg} onFoto={onFoto} />
   if (tipo === 'tarjeta') return <PiezaTarjeta dama={dama} cfg={cfg} />
   const foto = fotos[0] ? urlFotoDama(fotos[0].path) : null
-  return <Tarjeta nombre={nombreCorto(dama)} foto={foto} cfg={cfg} principal={principal} estiloFoto={fotos[0] ? estiloFoto(fotos[0].encuadre) : undefined} onFoto={fotos[0] && onFoto ? () => onFoto(fotos[0], 1.62) : undefined} />
+  return <Tarjeta nombre={nombreCorto(dama)} foto={foto} cfg={cfg} principal={principal} estiloFoto={fotos[0] ? estiloFoto(fotos[0].encuadre) : undefined} onFoto={fotos[0] && onFoto ? () => onFoto(fotos[0], ASPECTO_TARJETA) : undefined} />
 }
 
 // ---------- Vista para imprimir ----------

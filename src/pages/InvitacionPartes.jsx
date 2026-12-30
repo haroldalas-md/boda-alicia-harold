@@ -4,27 +4,34 @@ import Hortensia from '../components/Hortensia'
 
 const AZUL = '#8ABAD3'
 
+/** Dibujo del sello de lacre con el monograma (sin botón, para tarjetas impresas) */
+export function SelloDibujo({ className = '' }) {
+  return (
+    <svg viewBox="0 0 100 100" className={className} aria-hidden>
+      <defs>
+        <radialGradient id="sello-cera" cx="38%" cy="32%" r="75%">
+          <stop offset="0" stopColor="#9DB5D3" />
+          <stop offset=".55" stopColor="#5F7FA8" />
+          <stop offset="1" stopColor="#3E5A82" />
+        </radialGradient>
+        <filter id="sello-borde">
+          <feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="2" seed="3" />
+          <feDisplacementMap in="SourceGraphic" scale="6" />
+        </filter>
+      </defs>
+      <circle cx="50" cy="50" r="44" fill="url(#sello-cera)" filter="url(#sello-borde)" />
+      <circle cx="50" cy="50" r="33" fill="none" stroke="#2F4A70" strokeOpacity=".5" strokeWidth="1.4" />
+      <circle cx="50" cy="50" r="31" fill="none" stroke="#C8D7EA" strokeOpacity=".45" strokeWidth=".8" />
+      <text x="50" y="60" textAnchor="middle" className="sello-letras">A&amp;H</text>
+    </svg>
+  )
+}
+
 /** Sello de lacre con el monograma */
 export function Sello({ onClick, className = '' }) {
   return (
     <button className={`sello ${className}`} onClick={onClick} aria-label="Abrir la invitación">
-      <svg viewBox="0 0 100 100" aria-hidden>
-        <defs>
-          <radialGradient id="sello-cera" cx="38%" cy="32%" r="75%">
-            <stop offset="0" stopColor="#9DB5D3" />
-            <stop offset=".55" stopColor="#5F7FA8" />
-            <stop offset="1" stopColor="#3E5A82" />
-          </radialGradient>
-          <filter id="sello-borde">
-            <feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="2" seed="3" />
-            <feDisplacementMap in="SourceGraphic" scale="6" />
-          </filter>
-        </defs>
-        <circle cx="50" cy="50" r="44" fill="url(#sello-cera)" filter="url(#sello-borde)" />
-        <circle cx="50" cy="50" r="33" fill="none" stroke="#2F4A70" strokeOpacity=".5" strokeWidth="1.4" />
-        <circle cx="50" cy="50" r="31" fill="none" stroke="#C8D7EA" strokeOpacity=".45" strokeWidth=".8" />
-        <text x="50" y="60" textAnchor="middle" className="sello-letras">A&amp;H</text>
-      </svg>
+      <SelloDibujo />
     </button>
   )
 }

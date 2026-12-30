@@ -504,20 +504,28 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--celeste); b
 @page tarjeta { size: 5in 7in; margin: 0; }
 
 /* Tarjeta "¿Quieres ser mi bridesmaid?" (5×7) */
-.tj { width: 5in; height: 7in; box-sizing: border-box; padding: .42in .42in .36in; color: var(--tinta); text-align: center;
+.tj { position: relative; width: 5in; height: 7in; box-sizing: border-box; padding: .42in .42in .36in; color: var(--tinta); text-align: center;
   display: flex; flex-direction: column; align-items: center; overflow: hidden; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .tj p, .tj h1 { margin: 0; color: var(--tinta); }
 .tj-para { font-family: 'Bodoni Moda', 'Cormorant Garamond', serif; font-weight: 500; text-transform: uppercase; font-size: 21pt; line-height: 1; letter-spacing: -.01em; transform: scaleX(.86); }
 .tj-nombre { font-family: 'Pinyon Script', 'Sacramento', cursive; font-weight: 400; font-size: 40pt; line-height: 1.1; margin-top: -2px !important; white-space: nowrap; }
-.tj-foto { width: 100%; aspect-ratio: 1.62; margin-top: 14px; background: #d9d7d4; overflow: hidden; flex: none; }
+.tj-arco { width: 3.1in; aspect-ratio: 1.3; margin-top: 10px; padding: 5px; flex: none; position: relative; z-index: 1; box-sizing: border-box;
+  border: 1.2px solid color-mix(in srgb, #8ABAD3 70%, var(--tinta)); border-radius: 999px 999px 6px 6px; }
+.tj-foto { width: 100%; height: 100%; background: #d9d7d4; overflow: hidden; border-radius: 999px 999px 3px 3px; }
+.tj-flor { position: absolute; width: 1.85in; height: auto; z-index: 0; pointer-events: none; }
+.tj-flor-arriba { top: -.36in; left: -.42in; transform: rotate(-18deg); }
+.tj-flor-abajo { bottom: -.4in; right: -.42in; transform: rotate(160deg); }
+.tj > :not(.tj-flor) { position: relative; z-index: 1; }
+.tj-pie { margin-top: auto; padding-top: 8px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.tj-sello { width: .5in; height: .5in; flex: none; }
 .tj-foto img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.05); display: block; }
 .tj-sin-foto { display: grid; place-items: center; font: 500 9pt 'Montserrat', sans-serif; color: #7b7975; }
-.tj-grande { font-family: 'Bodoni Moda', 'Cormorant Garamond', serif; font-weight: 500; text-transform: uppercase; font-size: 44pt; line-height: .82;
-  letter-spacing: -.02em; transform: scaleX(.82); margin-top: -.2in !important; position: relative; }
-.tj-script { font-family: 'Pinyon Script', 'Sacramento', cursive; font-size: 56pt; line-height: 1.15; margin-top: -10px !important; white-space: nowrap; }
+.tj-grande { font-family: 'Bodoni Moda', 'Cormorant Garamond', serif; font-weight: 500; text-transform: uppercase; font-size: 38pt; line-height: .82;
+  letter-spacing: -.02em; transform: scaleX(.82); margin-top: 12px !important; position: relative; }
+.tj-script { font-family: 'Pinyon Script', 'Sacramento', cursive; font-size: 50pt; line-height: 1.15; margin-top: -10px !important; white-space: nowrap; }
 .tj-script.larga { font-size: 44pt; }
 .tj-texto { font: 400 10pt/1.5 'Montserrat', sans-serif; color: #3E3D3B !important; max-width: 3.9in; margin-top: 6px !important; }
-.tj-fecha { font-family: 'Bodoni Moda', 'Cormorant Garamond', serif; font-weight: 500; text-transform: uppercase; font-size: 19pt; margin-top: auto !important; padding-top: 12px; transform: scaleX(.86); }
+.tj-fecha { font-family: 'Bodoni Moda', 'Cormorant Garamond', serif; font-weight: 500; text-transform: uppercase; font-size: 19pt; transform: scaleX(.86); }
 .tj-escala { width: 5in; margin: 12px auto 16px; box-shadow: 0 10px 30px rgba(0,0,0,.15); }
 .tj-panel { max-width: 480px; margin: 0 auto 40px; padding: 0 12px; display: grid; gap: 10px; }
 .tj-editor { display: grid; gap: 10px; background: #fff; border-radius: 14px; padding: 14px; }
