@@ -1,6 +1,72 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { FECHA_BODA, diasHasta, fechaLarga, hoyISO } from '../lib/format'
+import '@fontsource/pinyon-script/400.css'
+import '@fontsource/bodoni-moda/500.css'
+import Hortensia from '../components/Hortensia'
+import Ramita from '../components/Ramita'
+
+const AZUL = '#8ABAD3'
+const SALVIA = '#9CAF88'
+
+/** Portada tipo "save the date": foto en arco, hortensias, ramitas y fecha */
+function Portada({ inv, cupos }) {
+  return (
+    <header className="iv">
+      <div className="iv-papel" aria-hidden />
+      <div className="iv-ramas-arriba" aria-hidden>
+        <Ramita semilla={3} color={SALVIA} className="iv-r iv-r1" />
+        <Ramita semilla={8} color={SALVIA} className="iv-r iv-r2" />
+        <Ramita semilla={5} color={SALVIA} className="iv-r iv-r3" />
+      </div>
+
+      <div className="iv-arco-zona">
+        <svg className="iv-curva iv-a3" viewBox="0 0 100 128" aria-hidden>
+          <defs><path id="iv-arco-texto" d="M 48 -9 A 59 59 0 0 1 109 52" /></defs>
+          <text><textPath href="#iv-arco-texto" startOffset="3%">
+            <tspan className="iv-curva-caps">RESERVA </tspan><tspan className="iv-curva-script">la</tspan><tspan className="iv-curva-caps"> FECHA</tspan>
+          </textPath></text>
+        </svg>
+        <div className="iv-marco iv-a1">
+          <div className="iv-foto" />
+        </div>
+        <div className="iv-flores iv-flores-arriba iv-a2" aria-hidden>
+          <Ramita semilla={11} color={SALVIA} className="iv-fr iv-fr1" />
+          <Hortensia color={AZUL} hoja={SALVIA} semilla={4} className="iv-h iv-h1" />
+          <Hortensia color={AZUL} hoja={SALVIA} semilla={9} hojas={false} className="iv-h iv-h2" />
+        </div>
+        <div className="iv-flores iv-flores-abajo iv-a2" aria-hidden>
+          <Ramita semilla={2} color={SALVIA} className="iv-fr iv-fr2" />
+          <Hortensia color={AZUL} hoja={SALVIA} semilla={6} className="iv-h iv-h3" />
+          <Hortensia color={AZUL} hoja={SALVIA} semilla={13} hojas={false} className="iv-h iv-h4" />
+        </div>
+      </div>
+
+      <div className="iv-texto">
+        <p className="iv-caps iv-a4">La boda de</p>
+        <h1 className="iv-nombres iv-a5">Alicia <span>&amp;</span> Harold</h1>
+        <p className="iv-caps chica iv-a6">te invitan a celebrar con ellos</p>
+        <div className="iv-fecha iv-a6">
+          <span className="iv-fecha-lado">Abril</span>
+          <span className="iv-fecha-centro"><small>Sáb</small><b>24</b></span>
+          <span className="iv-fecha-lado">2027</span>
+        </div>
+        <p className="iv-caps chica iv-a7">Casa Ávila · El Boquerón · San Salvador</p>
+      </div>
+
+      <div className="iv-para iv-a7">
+        <p className="iv-para-nombre">{inv.nombre}</p>
+        <p>Reservamos <b>{cupos}</b> para ustedes</p>
+        <a className="iv-bajar" href="#detalles">Ver invitación ↓</a>
+      </div>
+
+      <div className="iv-ramas-abajo" aria-hidden>
+        <Ramita semilla={7} color={SALVIA} className="iv-r iv-r4" />
+        <Ramita semilla={12} color={SALVIA} className="iv-r iv-r5" />
+      </div>
+    </header>
+  )
+}
 
 const personas = (n) => `${n} ${n === 1 ? 'persona' : 'personas'}`
 
@@ -73,20 +139,7 @@ export default function Invitacion({ token }) {
 
   return (
     <div className="inv">
-      <header className="inv-hero">
-        <div className="inv-hero-texto">
-          <p className="inv-caps aparece d1">Nos casamos</p>
-          <p className="inv-lugar aparece d2">Casa Ávila, El Boquerón · San Salvador, El Salvador</p>
-          <h1 className="aparece d3">Alicia &amp; Harold</h1>
-          <div className="inv-linea aparece d4" />
-          <p className="inv-fecha-num aparece d4">24 · 04 · 2027</p>
-        </div>
-        <div className="inv-hero-pie aparece d5">
-          <p className="inv-para">{inv.nombre}</p>
-          <p>Reservamos <b>{personas(inv.cupos)}</b> para ustedes</p>
-          <a className="inv-bajar" href="#detalles">Ver invitación ↓</a>
-        </div>
-      </header>
+      <Portada inv={inv} cupos={personas(inv.cupos)} />
 
       <div className="inv-cuerpo" id="detalles">
       <section className="inv-tarjeta inv-saludo">
