@@ -5,6 +5,7 @@ import '@fontsource/pinyon-script/400.css'
 import '@fontsource/bodoni-moda/500.css'
 import Hortensia from '../components/Hortensia'
 import Ramita from '../components/Ramita'
+import { Cierre, IconoPin, IconoSobre, Sobre } from './InvitacionPartes'
 
 const AZUL = '#8ABAD3'
 const SALVIA = '#9CAF88'
@@ -115,6 +116,11 @@ function archivoCalendario(cfg) {
 export default function Invitacion({ token }) {
   const [inv, setInv] = useState(undefined)
   const [editando, setEditando] = useState(false)
+  const [abierta, setAbierta] = useState(false)
+  useEffect(() => {
+    document.body.style.overflow = abierta ? '' : 'hidden'
+    return () => { document.body.style.overflow = '' }
+  }, [abierta])
 
   useEffect(() => {
     supabase.rpc('invitacion_obtener', { p_token: token }).then(({ data, error }) => {
@@ -139,6 +145,7 @@ export default function Invitacion({ token }) {
 
   return (
     <div className="inv">
+      {!abierta && <Sobre nombre={inv.nombre} onEntrar={() => setAbierta(true)} />}
       <Portada inv={inv} cupos={personas(inv.cupos)} />
 
       <div className="inv-cuerpo" id="detalles">
@@ -154,6 +161,7 @@ export default function Invitacion({ token }) {
       </section>
 
       <section className="inv-tarjeta">
+        <IconoPin />
         <h2>Cuándo y dónde</h2>
         <div className="inv-dato"><span>📅</span><div><b>Sábado 24 de abril de 2027</b>{cfg.inv_formato && cfg.inv_formato !== 'Por definir' && <div>{cfg.inv_formato}</div>}</div></div>
         <div className="inv-dato"><span>🕰️</span><div><b>{cfg.inv_hora || 'Hora por confirmar'}</b></div></div>
@@ -182,6 +190,7 @@ export default function Invitacion({ token }) {
       )}
 
       <section className="inv-tarjeta" id="confirmar">
+        <IconoSobre />
         <h2>Confirma tu asistencia</h2>
         {cerrado && !inv.respondida_en ? (
           <p>La fecha para confirmar ({fechaLarga(limite)}) ya pasó. Por favor escríbenos directamente.</p>
@@ -192,8 +201,9 @@ export default function Invitacion({ token }) {
         )}
       </section>
 
-      <p className="inv-pie">Con amor,<br /><span>Alicia &amp; Harold</span></p>
       </div>
+      <Cierre />
+      <p className="inv-pie">Con amor,<br /><span>Alicia &amp; Harold</span></p>
     </div>
   )
 }
