@@ -1075,8 +1075,10 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--celeste); b
 
 /* Acomodar fotos al imprimir */
 .ajustable { cursor: pointer; position: relative; }
-@media screen { .ajustable:hover::after { content: '✋ Acomodar'; position: absolute; inset: auto 6px 6px auto; background: rgba(255,255,255,.9); color: #2F4566;
-  font: 600 10px 'Montserrat', sans-serif; padding: 3px 7px; border-radius: 99px; } }
+@media screen { .ajustable::after { content: '✋ Acomodar'; position: absolute; inset: auto 6px 6px auto; z-index: 2; background: rgba(255,255,255,.92); color: #2F4566;
+  font: 600 10px 'Montserrat', sans-serif; padding: 3px 7px; border-radius: 99px; box-shadow: 0 1px 4px rgba(0,0,0,.15); pointer-events: none; }
+  .ajustable:hover { outline: 2px solid #5F7FA8; outline-offset: -2px; } }
+@media print { .ajustable::after { display: none !important; } }
 .pz-tira-foto, .tj-foto { position: relative; }
 .pz-tira-foto img, .tj-foto img { background: #fff; }
 .imp-tip { margin: 0; font-size: .9rem; color: var(--azul-osc); font-weight: 600; }
