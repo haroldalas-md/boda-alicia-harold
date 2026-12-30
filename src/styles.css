@@ -1064,3 +1064,11 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--celeste); b
 .iv-encaje-flor { position: absolute; filter: drop-shadow(0 5px 8px rgba(58,78,110,.2)); }
 .iv-encaje-flor.f1 { width: 42%; left: -14%; bottom: -4%; }
 .iv-encaje-flor.f2 { width: 28%; right: -8%; top: 2%; }
+.dm-pasos.cuatro { grid-template-columns: repeat(4, 1fr); }
+
+/* Propuesta a distancia */
+.cv-pregunta-caps { margin-top: 10px !important; font-size: .9rem; }
+.cv .cv-pregunta.grande { font-size: clamp(3.2rem, 16vw, 4.6rem); line-height: 1.1; margin: 0 0 12px; }
+.cv-pequeno { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1rem; margin: 4px 0 0; opacity: .8; }
+.cv-acepto { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.cv-acepto .pp-listo { font-family: 'Pinyon Script', cursive; font-size: 2.6rem; line-height: 1.2; margin: 0; }

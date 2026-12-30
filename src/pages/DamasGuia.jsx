@@ -9,7 +9,14 @@ export function pasosDeChica(x, d) {
   const esDama = x.etapa === 'dama'
   const tareas = d.damas_tareas.length
   const hechas = d.damas_hechas.filter((h) => h.dama_id === x.id).length
-  const pasos = [
+  const sorpresa = { id: 'sorpresa', corto: 'Sorpresa', texto: 'Escribe sus mensajes y sube fotos de ustedes', hecho: esDama || ((x.mensajes || []).length > 0 && fotos > 0), accion: 'editar', boton: '✍️ Preparar su sorpresa' }
+  const enviar = { id: 'enviar', corto: 'Enviada', texto: 'Mándale su sorpresa por WhatsApp', hecho: esDama || !!x.vista_en || !!x.confirmo_en, accion: 'whatsapp', boton: '💬 Enviar por WhatsApp' }
+  const pasos = x.modo === 'distancia' && !esDama ? [
+    sorpresa,
+    enviar,
+    { id: 'vio', corto: 'La abrió', texto: 'Esperando que abra su propuesta', hecho: !!x.vista_en, espera: true },
+    { id: 'si', corto: '¡Sí!', texto: 'Esperando que responda "¡Sí, acepto!" en su enlace', hecho: esDama, espera: true },
+  ] : [
     { id: 'sorpresa', corto: 'Sorpresa', texto: 'Escribe sus mensajes y sube fotos de ustedes', hecho: esDama || ((x.mensajes || []).length > 0 && fotos > 0), accion: 'editar', boton: '✍️ Preparar su sorpresa' },
     { id: 'enviar', corto: 'Enviada', texto: 'Mándale su sorpresa por WhatsApp', hecho: esDama || !!x.vista_en || !!x.confirmo_en, accion: 'whatsapp', boton: '💬 Enviar por WhatsApp' },
     { id: 'confirma', corto: 'Confirmó', texto: 'Esperando que abra el enlace y confirme la reunión', hecho: esDama || !!x.confirmo_en, espera: true },
@@ -19,15 +26,16 @@ export function pasosDeChica(x, d) {
   // El siguiente paso que Alicia puede hacer (la espera no bloquea preparar la impresa)
   const siguiente = pasos.find((p) => !p.hecho && !p.espera) || null
   const esperando = pasos.find((p) => p.espera && !p.hecho && pasos[1].hecho) || null
+  const total = pasos.length
   const listos = pasos.filter((p) => p.hecho).length
-  return { pasos, siguiente, esperando, listos, esDama, checklist: { hechas: Math.min(hechas, tareas), total: tareas } }
+  return { pasos, siguiente, esperando, listos, total, esDama, checklist: { hechas: Math.min(hechas, tareas), total: tareas } }
 }
 
 export function pasosGenerales(d, cfg) {
   const algunaDama = d.damas.some((x) => x.etapa === 'dama')
   return [
     { id: 'chicas', fase: 1, texto: 'Agrega a tus chicas con su WhatsApp', hecho: d.damas.length > 0, accion: 'agregar', boton: '＋ Agregar' },
-    { id: 'reunion', fase: 1, texto: 'Pon fecha, hora y lugar para reunirte con ellas', hecho: !!(cfg.damas_reunion_fecha || cfg.damas_reunion_lugar) || (d.damas.length > 0 && d.damas.every((x) => x.reunion_fecha)), accion: 'reunion', boton: '📍 Poner la reunión' },
+    { id: 'reunion', fase: 1, texto: 'Pon fecha, hora y lugar para reunirte con ellas', hecho: !!(cfg.damas_reunion_fecha || cfg.damas_reunion_lugar) || (d.damas.length > 0 && d.damas.every((x) => x.reunion_fecha || x.modo === 'distancia' || x.etapa === 'dama')), accion: 'reunion', boton: '📍 Poner la reunión' },
     { id: 'bienvenida', fase: 3, texto: 'Escribe la bienvenida que verán cuando digan que sí', hecho: !!cfg.damas_bienvenida, accion: 'bienvenida', boton: '✍️ Escribir', despues: !algunaDama },
     { id: 'vestidos', fase: 3, texto: 'Agrega ideas de vestidos (links de Pinterest)', hecho: d.vestidos.length > 0, accion: 'vestidos', boton: '👗 Agregar ideas', despues: !algunaDama },
     { id: 'agenda', fase: 3, texto: 'Pon las fechas importantes (prueba de vestidos, despedida…)', hecho: d.damas_agenda.length > 0, accion: 'agenda', boton: '📅 Agregar fecha', despues: !algunaDama },
@@ -98,7 +106,7 @@ export function LoQueSigue({ d, cfg, onAccion }) {
   const ahora = lista.filter((p) => !p.luego)
   const luego = lista.filter((p) => p.luego)
   const generales = pasosGenerales(d, cfg)
-  const total = generales.length + d.damas.length * 5
+  const total = generales.length + d.damas.reduce((s, x) => s + pasosDeChica(x, d).total, 0)
   const listos = generales.filter((p) => p.hecho).length + d.damas.reduce((s, x) => s + pasosDeChica(x, d).listos, 0)
   const visibles = verTodo ? ahora : ahora.slice(0, 4)
 
@@ -135,7 +143,7 @@ export function AvanceChica({ x, d, onAccion }) {
   const r = pasosDeChica(x, d)
   return (
     <div className="dm-avance">
-      <ol className="dm-pasos">
+      <ol className={`dm-pasos ${r.pasos.length === 4 ? 'cuatro' : ''}`}>
         {r.pasos.map((p) => (
           <li key={p.id} className={p.hecho ? 'hecho' : r.siguiente?.id === p.id ? 'actual' : r.esperando?.id === p.id ? 'espera' : ''}>
             <i>{p.hecho ? '✓' : ''}</i><span>{p.corto}</span>
@@ -146,7 +154,7 @@ export function AvanceChica({ x, d, onAccion }) {
         <p className="dm-avance-texto">💐 Ya es tu bridesmaid{r.checklist.total ? ` · checklist ${r.checklist.hechas}/${r.checklist.total}` : ''}</p>
       ) : (
         <>
-          {r.esperando && <p className="dm-avance-espera">⏳ {x.vista_en ? 'Ya abrió su sorpresa, falta que confirme' : 'Aún no abre su enlace'}</p>}
+          {r.esperando && <p className="dm-avance-espera">⏳ {x.modo === 'distancia' ? (x.vista_en ? 'Ya la abrió, falta que responda' : 'Aún no abre su enlace') : x.vista_en ? 'Ya abrió su sorpresa, falta que confirme' : 'Aún no abre su enlace'}</p>}
           {r.siguiente && (
             <div className="dm-avance-sig">
               <span><b>Sigue:</b> {r.siguiente.texto}</span>

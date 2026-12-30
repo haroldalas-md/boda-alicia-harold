@@ -48,6 +48,17 @@ export default function DamasPropuesta({ v, token, previa }) {
     if (x < 0.3 && i > 0) anterior(); else siguiente()
   }
 
+  const distancia = v.modo === 'distancia'
+  const palabra = v.rol === 'Maid of honor' ? 'Maid of Honor' : 'Bridesmaid'
+  const [acepto, setAcepto] = useState(false)
+  async function aceptar() {
+    setAcepto(true)
+    if (previa) return
+    await supabase.rpc('damas_aceptar', { p_token: token })
+    // Su mismo enlace ya es su espacio: al recargar ve la celebración
+    setTimeout(() => window.location.reload(), 2600)
+  }
+
   async function confirmar() {
     if (previa) { setConfirmo(new Date().toISOString()); return }
     const { data } = await supabase.rpc('damas_confirmar', { p_token: token })
@@ -94,7 +105,33 @@ export default function DamasPropuesta({ v, token, previa }) {
         </div>
       )}
 
-      {paso.tipo === 'final' && (
+      {paso.tipo === 'final' && distancia && (
+        <div className="pp-centro cv-final" key="final-d">
+          <p className="cv-caps entra">para</p>
+          <h1 className="cv-nombre chico entra">{nombre}</h1>
+          <p className="cv-texto entra">
+            {v.propuesta_texto || 'Aunque nos separen kilómetros, no me imagino este día sin ti. No quería esperar a verte para preguntártelo…'}
+          </p>
+          <p className="cv-caps cv-pregunta-caps entra">¿Quieres ser mi</p>
+          <p className="cv-pregunta grande entra">{palabra}?</p>
+          {acepto ? (
+            <div className="cv-acepto entra">
+              <p className="pp-listo cv-listo">¡Gracias, gracias! 💙</p>
+              <p className="cv-texto">{previa ? 'Aquí ella pasaría a su espacio de bridesmaid.' : 'Abriendo tu espacio…'}</p>
+            </div>
+          ) : (
+            <>
+              <button className="cv-boton entra" onClick={(e) => { e.stopPropagation(); aceptar() }}>¡Sí, acepto! 💙</button>
+              <p className="cv-pequeno entra">Tómate tu tiempo; el enlace te espera ♡</p>
+            </>
+          )}
+          <button className="pp-otra" onClick={(e) => { e.stopPropagation(); setI(0) }}>↺ Ver otra vez</button>
+          <p className="cv-firma">con amor, <span>Alicia</span></p>
+          <RamoHortensias azul={azul} salvia={salvia} />
+        </div>
+      )}
+
+      {paso.tipo === 'final' && !distancia && (
         <div className="pp-centro cv-final" key="final">
           <p className="cv-caps entra">para</p>
           <h1 className="cv-nombre chico entra">{nombre}</h1>

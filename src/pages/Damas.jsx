@@ -140,7 +140,7 @@ function EditarDama({ dama, paleta, total, onCerrar, onPrevia, enfoque }) {
   const d = useDatos()
   const [f, setF] = useState(() => ({
     nombre: '', telefono: '', rol: 'Bridesmaid', color_id: null, etapa: 'propuesta',
-    reunion_fecha: '', reunion_hora: '', reunion_lugar: '', carta: '', impresa_texto: '', impresa_fotos: [],
+    reunion_fecha: '', reunion_hora: '', reunion_lugar: '', carta: '', impresa_texto: '', impresa_fotos: [], modo: 'presencial', propuesta_texto: '',
     ...(dama ?? {}),
     mensajes: dama?.mensajes?.length ? dama.mensajes : [''],
   }))
@@ -164,6 +164,8 @@ function EditarDama({ dama, paleta, total, onCerrar, onPrevia, enfoque }) {
       reunion_fecha: f.reunion_fecha || null, reunion_hora: f.reunion_hora?.trim() || null, reunion_lugar: f.reunion_lugar?.trim() || null,
       carta: f.carta?.trim() || null,
       impresa_texto: f.impresa_texto?.trim() || null,
+      modo: f.modo || 'presencial',
+      propuesta_texto: f.propuesta_texto?.trim() || null,
       impresa_fotos: f.impresa_fotos || [],
       ...(f.etapa === 'dama' && !guardada?.si_en ? { si_en: new Date().toISOString() } : {}),
     }
@@ -205,10 +207,18 @@ function EditarDama({ dama, paleta, total, onCerrar, onPrevia, enfoque }) {
         <Chips valor={f.etapa} onCambio={(v) => setF((x) => ({ ...x, etapa: v }))}
           opciones={[{ valor: 'propuesta', label: '💌 La sorpresa' }, { valor: 'dama', label: '💐 Ya dijo que sí' }]} />
       </Campo>
+      {f.etapa === 'propuesta' && (
+        <Campo label="¿Cómo le vas a preguntar?">
+          <Chips valor={f.modo || 'presencial'} onCambio={(v) => setF((x) => ({ ...x, modo: v }))}
+            opciones={[{ valor: 'presencial', label: '🤍 En persona' }, { valor: 'distancia', label: '✈️ A distancia' }]} />
+        </Campo>
+      )}
       <p className="ayuda">
-        {f.etapa === 'propuesta'
-          ? 'Verá sus fotos y tus mensajes, y al final la invitación a reunirse. No se menciona nada de bridesmaids.'
-          : 'Verá los colores, su carta y toda la información de la boda.'}
+        {f.etapa !== 'propuesta'
+          ? 'Verá los colores, su carta y toda la información de la boda.'
+          : f.modo === 'distancia'
+            ? 'Para quien vive lejos: verá sus fotos y tus mensajes, y al final le preguntas directo "¿Quieres ser mi bridesmaid?". Ella responde "¡Sí, acepto!" en el mismo enlace y pasa sola a su espacio.'
+            : 'Verá sus fotos y tus mensajes, y al final la invitación a reunirse. No se menciona nada de bridesmaids.'}
       </p>
 
       <h3 className="dm-sub-admin">💬 Tus mensajes para ella</h3>
@@ -226,6 +236,17 @@ function EditarDama({ dama, paleta, total, onCerrar, onPrevia, enfoque }) {
         : <button className="btn secundario" onClick={() => guardar(false)}>Guardar para poder subir fotos</button>}
       <p className="ayuda">Se muestran en orden, intercaladas con tus mensajes.</p>
 
+      {f.modo === 'distancia' && f.etapa === 'propuesta' && (
+        <>
+          <h3 className="dm-sub-admin">✈️ Tu propuesta a distancia</h3>
+          <Campo label="Lo que le dices justo antes de preguntarle (opcional)">
+            <textarea rows={4} value={f.propuesta_texto ?? ''} onChange={set('propuesta_texto')}
+              placeholder="Ej. Aunque nos separen kilómetros, no me imagino este día sin ti. No quería esperar a verte para preguntártelo…" />
+          </Campo>
+        </>
+      )}
+
+      {f.modo !== 'distancia' && <>
       <h3 className="dm-sub-admin">📍 Reunión con ella (opcional)</h3>
       <p className="ayuda">Si la dejas vacía, se usa la reunión general para todas.</p>
       <div className="dos-col">
@@ -234,6 +255,9 @@ function EditarDama({ dama, paleta, total, onCerrar, onPrevia, enfoque }) {
       </div>
       <Campo label="Lugar"><input value={f.reunion_lugar ?? ''} onChange={set('reunion_lugar')} placeholder="Ej. Café en la Zona Rosa" /></Campo>
 
+      </>}
+
+      {f.modo !== 'distancia' && <>
       <h3 className="dm-sub-admin" id="dm-sec-impresa">🖨️ Invitación impresa (¿quieres ser mi bridesmaid?)</h3>
       <p className="ayuda">La que le darás en persona. Aquí va lo personal de ella; el diseño lo eliges al imprimir.</p>
       <Campo label="Carta para ella">
@@ -248,6 +272,7 @@ function EditarDama({ dama, paleta, total, onCerrar, onPrevia, enfoque }) {
       </Campo>
       {guardada?.id && <button className="btn secundario" onClick={async () => { const x = await guardar(false); if (x) setImprimir(true) }}>👀 Ver e imprimir</button>}
       {imprimir && <VistaImpresa damas={[{ ...guardada, ...f }]} todasLasFotos={d.damas_fotos} paleta={paleta} onCerrar={() => setImprimir(false)} />}
+      </>}
 
       <h3 className="dm-sub-admin">💐 Cuando ya sea bridesmaid</h3>
       <Campo label="Papel">
@@ -387,6 +412,7 @@ export default function Damas({ ir }) {
     if (x?.etapa === 'propuesta') {
       setPreview({
         etapa: 'propuesta', nombre: x.nombre, mensajes: x.mensajes || [], fotos, confirmo_en: null,
+        modo: x.modo, rol: x.rol, propuesta_texto: x.propuesta_texto,
         paleta: paleta.map((c) => c.hex),
         reunion: {
           fecha: x.reunion_fecha || cfg.damas_reunion_fecha || null, hora: x.reunion_hora || cfg.damas_reunion_hora || null,
@@ -417,6 +443,7 @@ export default function Damas({ ir }) {
       const lista = d.damas_tareas.length ? ` · ✅ ${Math.min(n, d.damas_tareas.length)}/${d.damas_tareas.length}` : ''
       return (x.vista_en ? '💐 Bridesmaid · ya vio su espacio' : '💐 Bridesmaid') + lista
     }
+    if (x.modo === 'distancia') return x.vista_en ? '✈️ Propuesta a distancia · ya la abrió' : '✈️ Propuesta a distancia · sin abrir'
     if (x.confirmo_en) return '💌 ✅ Confirmó la reunión'
     return x.vista_en ? '💌 Ya abrió la sorpresa' : '💌 Sorpresa sin abrir'
   }
