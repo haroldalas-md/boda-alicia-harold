@@ -197,6 +197,37 @@ export default function VistaImpresa({ damas, todasLasFotos, paleta = [], onCerr
   const claves = ['impresa_linea', 'impresa_palabra', 'impresa_fecha', 'impresa_papel', 'tarjeta_para', 'tarjeta_titulo', 'tarjeta_texto', 'tarjeta_fecha']
   const [f, setF] = useState(() => Object.fromEntries(claves.map((k) => [k, cfg[k] ?? ''])))
   const [msg, setMsg] = useState(null)
+  const [pdf, setPdf] = useState(null) // null | 'armando' | texto de error
+  const vistaRef = useRef(null)
+
+  // PDF hecho aquí mismo, tamaño carta exacto: no depende de la ventana de imprimir del iPhone/iPad
+  async function descargarPdf() {
+    const vista = vistaRef.current
+    if (!vista) return
+    setPdf('armando')
+    vista.classList.add('exportando')
+    try {
+      const [{ toCanvas }, { jsPDF }] = await Promise.all([import('html-to-image'), import('jspdf')])
+      await document.fonts.ready
+      const hojasDom = [...vista.querySelectorAll('.imp-hoja')]
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'in', format: 'letter' })
+      for (let i = 0; i < hojasDom.length; i++) {
+        const op = { pixelRatio: 3, backgroundColor: '#ffffff', width: 816, height: 1056, cacheBust: false }
+        await toCanvas(hojasDom[i], op) // Safari a veces no pinta las fotos en la primera pasada
+        const c = await toCanvas(hojasDom[i], op)
+        if (i > 0) doc.addPage('letter', 'portrait')
+        doc.addImage(c.toDataURL('image/jpeg', 0.93), 'JPEG', 0, 0, 8.5, 11)
+      }
+      const nombre = pieza.valor === 'tira' ? 'tiras-de-fotos' : 'tarjetas-bridesmaids'
+      doc.save(`${nombre}.pdf`)
+      setPdf(null)
+    } catch (e) {
+      console.error(e)
+      setPdf('No se pudo armar el PDF. Inténtalo otra vez o usa Imprimir desde una computadora.')
+    } finally {
+      vista.classList.remove('exportando')
+    }
+  }
   const [encuadres, setEncuadres] = useState({}) // cambios hechos aquí, por id de foto
   const [ajustando, setAjustando] = useState(null) // { foto, aspecto }
   const fotosTodas = todasLasFotos.map((x) => (encuadres[x.id] ? { ...x, encuadre: encuadres[x.id] } : x))
@@ -235,11 +266,13 @@ export default function VistaImpresa({ damas, todasLasFotos, paleta = [], onCerr
   }
 
   return createPortal(
-    <div className="carta-vista imp-vista">
+    <div className="carta-vista imp-vista" ref={vistaRef}>
       <div className="carta-barra no-imprimir">
         <button className="btn secundario" onClick={onCerrar}>✕ Cerrar</button>
-        <button className="btn" onClick={() => window.print()}>🖨️ Imprimir o guardar PDF</button>
+        <button className="btn" onClick={descargarPdf} disabled={pdf === 'armando'}>{pdf === 'armando' ? '⏳ Armando PDF…' : '📄 Descargar PDF'}</button>
+        <button className="btn secundario" onClick={() => window.print()}>🖨️ Imprimir</button>
       </div>
+      {pdf && pdf !== 'armando' && <div className="aviso error no-imprimir" style={{ maxWidth: 560, margin: '8px auto' }}>{pdf}</div>}
 
       <div className="imp-panel no-imprimir">
         <div className="dm-elegir">
@@ -247,6 +280,7 @@ export default function VistaImpresa({ damas, todasLasFotos, paleta = [], onCerr
             <button key={p.valor} className={`dm-op ${tipo === p.valor ? 'activo' : ''}`} onClick={() => setTipo(p.valor)}>{p.label}</button>
           ))}
         </div>
+        <p className="imp-tip">📄 Usa "Descargar PDF": sale en tamaño carta exacto. Al imprimir ese PDF elige <b>tamaño real / 100%</b> (no "ajustar a la página").</p>
         <p className="ayuda">
           {damas.length > 1 ? `${damas.length} chicas · ` : ''}{hojas.length} {hojas.length === 1 ? 'hoja' : 'hojas'} tamaño carta
           {pieza.porHoja > 1 ? ` · ${pieza.porHoja} por hoja para recortar` : ''}. Imprime en cartulina blanca o marfil.
