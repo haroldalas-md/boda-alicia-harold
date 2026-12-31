@@ -6,6 +6,9 @@ import { urlFotoDama } from '../lib/files'
 import { useAjustes } from './Invitados'
 import { Tarjeta, ASPECTO_TARJETA, TEXTO_TARJETA } from './DamasTarjeta'
 import { supabase } from '../lib/supabase'
+import Hortensia from '../components/Hortensia'
+import Ramita from '../components/Ramita'
+import { SelloDibujo } from './InvitacionPartes'
 
 // ---------- Encuadre de cada foto (posición, zoom, completa) ----------
 export const ENCUADRE_BASE = { x: 50, y: 50, z: 1, completa: false }
@@ -15,11 +18,11 @@ export function estiloFoto(enc) {
   return { objectFit: 'cover', objectPosition: `${e.x}% ${e.y}%`, transform: e.z !== 1 ? `scale(${e.z})` : 'none', transformOrigin: `${e.x}% ${e.y}%` }
 }
 
+// Solo dos impresiones: la tira de fotos y la tarjeta de 1/4 de página a doble cara
+// (al frente el marco de flores para que Alicia escriba a mano; atrás, ¿quieres ser mi bridesmaid?)
 export const PIEZAS = [
-  { valor: 'carta', label: '💌 Carta personal', ancho: 3.7, alto: 8.6, porHoja: 2 },
   { valor: 'tira', label: '🎞️ Tira de fotos', ancho: 2.25, alto: 7.6, porHoja: 3 },
-  { valor: 'tarjeta', label: '🤍 Tarjeta sencilla', ancho: 3.75, alto: 5, porHoja: 4 },
-  { valor: 'foto', label: '🖼️ Tarjeta con foto', ancho: 5, alto: 7, porHoja: 1 },
+  { valor: 'marco', label: '💐 Marco para escribir (doble cara)', ancho: 4.25, alto: 5.5, porHoja: 4, dobleCara: true },
 ]
 
 const nombreCorto = (d) => (d?.nombre || 'Amiga').split(' ')[0]
@@ -76,7 +79,127 @@ export function PiezaTarjeta({ dama, cfg }) {
   )
 }
 
+/** Florecita de cinco pétalos (blanca, amarilla…) para acompañar las hortensias */
+function Flor({ color, centro, borde = 'none', className = '', style }) {
+  return (
+    <svg viewBox="-12 -12 24 24" className={`flor ${className}`} style={style} aria-hidden>
+      {[0, 72, 144, 216, 288].map((g) => (
+        <ellipse key={g} cx="0" cy="-5.6" rx="3.9" ry="5.6" fill={color} stroke={borde} strokeWidth="0.5" transform={`rotate(${g})`} opacity="0.95" />
+      ))}
+      <circle r="2.4" fill={centro} />
+      <circle r="1" cx="-0.6" cy="-0.6" fill="#fff" opacity="0.35" />
+    </svg>
+  )
+}
+const BLANCA = { color: '#FFFFFF', centro: '#E9C46A', borde: '#D6D0C4' }
+const AMARILLA = { color: '#F4D774', centro: '#C98A2B', borde: '#E6C15A' }
+const ROSADA = { color: '#F4C3C6', centro: '#D98C95', borde: '#EBAFB4' }
+const HOJA = '#A9B79C' // salvia, como la paleta
+
+/** Rosa de jardín color durazno, vista de frente */
+function Rosa({ className = '', claro = '#F8D3BC', medio = '#F0B192', oscuro = '#DE8E6E' }) {
+  return (
+    <svg viewBox="-30 -30 60 60" className={`rosa ${className}`} aria-hidden>
+      {[0, 51, 103, 154, 206, 257, 309].map((g) => (
+        <ellipse key={'a' + g} cx="0" cy="-16" rx="12" ry="14" fill={claro} stroke="#EBB89C" strokeWidth=".6" transform={`rotate(${g})`} />
+      ))}
+      {[25, 97, 169, 241, 313].map((g) => (
+        <ellipse key={'b' + g} cx="0" cy="-9" rx="9" ry="10.5" fill={medio} stroke="#E3A283" strokeWidth=".5" transform={`rotate(${g})`} />
+      ))}
+      {[0, 120, 240].map((g) => (
+        <ellipse key={'c' + g} cx="0" cy="-4" rx="5.5" ry="6.5" fill={oscuro} opacity=".9" transform={`rotate(${g})`} />
+      ))}
+      <path d="M-3 1 C-3 -4 4 -4 4 1 C4 5 -1 5 -1 2" fill="none" stroke="#C97558" strokeWidth="1.1" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+/** Margarita pequeña */
+function Margarita({ className = '' }) {
+  return (
+    <svg viewBox="-12 -12 24 24" className={`margarita ${className}`} aria-hidden>
+      {Array.from({ length: 14 }, (_, i) => i * (360 / 14)).map((g) => (
+        <ellipse key={g} cx="0" cy="-6.6" rx="1.7" ry="4.6" fill="#FFFFFF" stroke="#D8D2C6" strokeWidth=".4" transform={`rotate(${g})`} />
+      ))}
+      <circle r="3" fill="#F2C94C" />
+    </svg>
+  )
+}
+
+/** Ramillete de esquina: hortensias azul cielo, florecitas blancas y amarillas, eucalipto */
+function Ramillete({ lado }) {
+  const a = lado === 'a'
+  return (
+    <div className={`mc-ram mc-ram-${lado}`} aria-hidden>
+      <span className="mc-lavado" />
+      <Ramita className="mc-hoja mc-hoja-3" color={HOJA} semilla={a ? 11 : 13} hojas={6} />
+      <Ramita className="mc-hoja mc-hoja-1" color={HOJA} semilla={a ? 3 : 7} hojas={8} />
+      <Ramita className="mc-hoja mc-hoja-2" color={HOJA} semilla={a ? 5 : 9} hojas={7} />
+      <Hortensia className="mc-hz mc-hz-1" color="#A9C2E8" hoja={HOJA} semilla={a ? 2 : 6} />
+      <Rosa className="mc-rosa mc-rosa-1" />
+      <Rosa className="mc-rosa mc-rosa-2" claro="#FFFFFF" medio="#F6EFE6" oscuro="#EADFCF" />
+      <Flor className="mc-fl mc-fl-1" {...ROSADA} />
+      <Margarita className="mc-fl mc-fl-2" />
+      <Flor className="mc-fl mc-fl-3" {...AMARILLA} />
+      <Margarita className="mc-fl mc-fl-4" />
+      <Flor className="mc-fl mc-fl-5" {...ROSADA} />
+      <Flor className="mc-fl mc-fl-6" {...AMARILLA} />
+      <Margarita className="mc-fl mc-fl-7" />
+    </div>
+  )
+}
+
+/** Detalle pequeño para las otras dos esquinas, para equilibrar */
+function Detalle({ lado }) {
+  return (
+    <div className={`mc-det mc-det-${lado}`} aria-hidden>
+      <Ramita className="mc-det-hoja" color={HOJA} semilla={lado === 'c' ? 4 : 10} hojas={6} />
+      <Margarita className="mc-det-fl mc-det-fl-1" />
+      <Flor className="mc-det-fl mc-det-fl-2" {...(lado === 'c' ? ROSADA : AMARILLA)} />
+    </div>
+  )
+}
+
+/** Frente: marco de flores con el centro libre para escribir a mano */
+export function PiezaMarco({ dama, cfg }) {
+  return (
+    <article className="pz pz-marco" style={{ background: cfg.impresa_papel || '#FFFFFF' }}>
+      <div className="mc-borde" />
+      <Ramillete lado="a" />
+      <Ramillete lado="b" />
+      <Detalle lado="c" />
+      <Detalle lado="d" />
+      <p className="mc-para">para {nombreCorto(dama)}</p>
+    </article>
+  )
+}
+
+/** Reverso: ¿quieres ser mi bridesmaid? */
+export function PiezaMarcoReverso({ dama, cfg }) {
+  return (
+    <article className="pz pz-marco pz-marco-rev" style={{ background: cfg.impresa_papel || '#FFFFFF' }}>
+      <div className="mc-borde" />
+      <div className="mc-arriba" aria-hidden>
+        <Margarita className="mc-mini" />
+        <Flor className="mc-mini" {...ROSADA} />
+        <Rosa className="mc-mini-rosa" />
+        <Hortensia className="mc-mini-hz" color="#A9C2E8" hoja={HOJA} semilla={3} hojas={false} />
+        <Flor className="mc-mini" {...AMARILLA} />
+      </div>
+      <p className="pz-script mc-nombre">{nombreCorto(dama)}</p>
+      <p className="mc-linea">{cfg.impresa_linea || '¿Quieres ser mi'}</p>
+      <p className="pz-script mc-palabra">{palabraDe(dama, cfg)}?</p>
+      <div className="mc-pie">
+        <SelloDibujo className="mc-sello" />
+        <p className="mc-fecha">{cfg.impresa_fecha || '24 · 04 · 27'}</p>
+      </div>
+    </article>
+  )
+}
+
 function Pieza({ tipo, dama, fotos, cfg, principal, onFoto }) {
+  if (tipo === 'marco') return <PiezaMarco dama={dama} cfg={cfg} />
+  if (tipo === 'marco-rev') return <PiezaMarcoReverso dama={dama} cfg={cfg} />
   if (tipo === 'carta') return <PiezaCarta dama={dama} cfg={cfg} />
   if (tipo === 'tira') return <PiezaTira dama={dama} fotos={fotos} cfg={cfg} onFoto={onFoto} />
   if (tipo === 'tarjeta') return <PiezaTarjeta dama={dama} cfg={cfg} />
@@ -89,7 +212,8 @@ function Pieza({ tipo, dama, fotos, cfg, principal, onFoto }) {
 /** Hojas tamaño carta con las piezas acomodadas para recortar. `damas` puede ser una o todas. */
 export default function VistaImpresa({ damas, todasLasFotos, paleta = [], onCerrar }) {
   const [cfg, guardar] = useAjustes()
-  const [tipo, setTipo] = useState(cfg.impresa_pieza || 'carta')
+  const [tipo, setTipo] = useState(PIEZAS.some((p) => p.valor === cfg.impresa_pieza) ? cfg.impresa_pieza : 'tira')
+  const [caras, setCaras] = useState('ambas')
   const [cortes, setCortes] = useState(true)
   const [editar, setEditar] = useState(false)
   const claves = ['impresa_linea', 'impresa_palabra', 'impresa_fecha', 'impresa_papel', 'tarjeta_para', 'tarjeta_titulo', 'tarjeta_texto', 'tarjeta_fecha']
@@ -116,8 +240,17 @@ export default function VistaImpresa({ damas, todasLasFotos, paleta = [], onCerr
   }, [])
 
   // Acomodar: varias piezas por hoja
+  // Para doble cara: el reverso va en espejo (columna izquierda ↔ derecha) para que al voltear por el lado largo cada
+  // reverso caiga detrás de su frente. Los lugares vacíos se rellenan para no mover a nadie.
   const hojas = []
-  for (let i = 0; i < damas.length; i += pieza.porHoja) hojas.push(damas.slice(i, i + pieza.porHoja))
+  for (let i = 0; i < damas.length; i += pieza.porHoja) {
+    const grupo = damas.slice(i, i + pieza.porHoja)
+    if (!pieza.dobleCara) { hojas.push({ cara: 'frente', grupo }); continue }
+    const lleno = [...grupo, ...Array(pieza.porHoja - grupo.length).fill(null)]
+    const espejo = [lleno[1], lleno[0], lleno[3], lleno[2]]
+    if (caras !== 'reverso') hojas.push({ cara: 'frente', grupo: lleno })
+    if (caras !== 'frente') hojas.push({ cara: 'reverso', grupo: espejo })
+  }
 
   async function guardarTextos() {
     try { await guardar({ ...f, impresa_pieza: tipo }); setEditar(false); setMsg(null) } catch (e) { setMsg(e.message) }
@@ -140,7 +273,16 @@ export default function VistaImpresa({ damas, todasLasFotos, paleta = [], onCerr
           {damas.length > 1 ? `${damas.length} chicas · ` : ''}{hojas.length} {hojas.length === 1 ? 'hoja' : 'hojas'} tamaño carta
           {pieza.porHoja > 1 ? ` · ${pieza.porHoja} por hoja para recortar` : ''}. Imprime en cartulina blanca o marfil.
         </p>
-        {(tipo === 'tira' || tipo === 'foto') && <p className="imp-tip">👆 Toca una foto para acomodarla dentro del marco.</p>}
+        {tipo === 'tira' && <p className="imp-tip">👆 Toca una foto para acomodarla dentro del marco.</p>}
+        {pieza.dobleCara && (<>
+          <p className="imp-tip">🖨️ Imprime a doble cara, volteando por el lado largo. Cada hoja da 4 tarjetas de 1/4 de página: corta por la mitad a lo largo y a lo ancho. Al frente queda el marco para que escribas a mano; atrás, la pregunta.</p>
+          <div className="dm-elegir">
+            {[['ambas', 'Frente y reverso'], ['frente', 'Solo frente'], ['reverso', 'Solo reverso']].map(([v, l]) => (
+              <button key={v} className={`dm-op ${caras === v ? 'activo' : ''}`} onClick={() => setCaras(v)}>{l}</button>
+            ))}
+          </div>
+          <p className="ayuda">¿Tu impresora no hace doble cara? Imprime "Solo frente", vuelve a meter las hojas volteadas y luego imprime "Solo reverso".</p>
+        </>)}
         <label className="imp-check"><input type="checkbox" checked={cortes} onChange={(e) => setCortes(e.target.checked)} /> Líneas suaves para recortar</label>
         {!editar ? (
           <button className="enlace" onClick={() => setEditar(true)}>✏️ Cambiar textos, fecha o papel (para todas)</button>
@@ -170,13 +312,16 @@ export default function VistaImpresa({ damas, todasLasFotos, paleta = [], onCerr
         )}
       </div>
 
-      {hojas.map((grupo, n) => (
+      {hojas.map((h, n) => (
         <div key={n} className="imp-escala" style={{ zoom }}>
+          {pieza.dobleCara && <p className="imp-cara no-imprimir">{h.cara === 'frente' ? 'Frente · el marco para escribir' : 'Reverso · va detrás de la hoja anterior'}</p>}
           <section className={`imp-hoja imp-${tipo} ${cortes ? 'con-cortes' : ''}`}>
-            {grupo.map((d) => (
-              <div key={d.id} className="imp-lugar" style={{ width: `${pieza.ancho}in`, height: `${pieza.alto}in` }}>
-                <Pieza tipo={tipo} dama={d} fotos={fotosImpresas(d, fotosTodas)} cfg={todoCfg} principal={principal}
-                  onFoto={(foto, aspecto) => setAjustando({ foto: fotosTodas.find((x) => x.id === foto.id) || foto, aspecto })} />
+            {h.grupo.map((d, k) => (
+              <div key={d?.id ?? `vacio-${k}`} className="imp-lugar" style={{ width: `${pieza.ancho}in`, height: `${pieza.alto}in` }}>
+                {d && (
+                  <Pieza tipo={h.cara === 'reverso' ? 'marco-rev' : tipo} dama={d} fotos={fotosImpresas(d, fotosTodas)} cfg={todoCfg} principal={principal}
+                    onFoto={(foto, aspecto) => setAjustando({ foto: fotosTodas.find((x) => x.id === foto.id) || foto, aspecto })} />
+                )}
               </div>
             ))}
           </section>

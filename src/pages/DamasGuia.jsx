@@ -20,7 +20,7 @@ export function pasosDeChica(x, d) {
     { id: 'sorpresa', corto: 'Sorpresa', texto: 'Escribe sus mensajes y sube fotos de ustedes', hecho: esDama || ((x.mensajes || []).length > 0 && fotos > 0), accion: 'editar', boton: '✍️ Preparar su sorpresa' },
     { id: 'enviar', corto: 'Enviada', texto: 'Mándale su sorpresa por WhatsApp', hecho: esDama || !!x.vista_en || !!x.confirmo_en, accion: 'whatsapp', boton: '💬 Enviar por WhatsApp' },
     { id: 'confirma', corto: 'Confirmó', texto: 'Esperando que abra el enlace y confirme la reunión', hecho: esDama || !!x.confirmo_en, espera: true },
-    { id: 'impresa', corto: 'Impresa', texto: 'Escribe su carta y elige 4 fotos para la invitación impresa', hecho: esDama || (!!x.impresa_texto && fotos > 0), accion: 'editar', boton: '🖨️ Preparar su invitación' },
+    { id: 'impresa', corto: 'Impresa', texto: 'Elige 4 fotos para la tira; la tarjeta la escribes a mano', hecho: esDama || fotos > 0, accion: 'editar', boton: '🖨️ Preparar su invitación' },
     { id: 'si', corto: '¡Sí!', texto: 'Pregúntale en persona y luego toca "¡Dijo que sí!"', hecho: esDama, accion: 'si', boton: '🎉 ¡Dijo que sí!' },
   ]
   // El siguiente paso que Alicia puede hacer (la espera no bloquea preparar la impresa)

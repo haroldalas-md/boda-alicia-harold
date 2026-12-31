@@ -259,11 +259,7 @@ function EditarDama({ dama, paleta, total, onCerrar, onPrevia, enfoque }) {
 
       {f.modo !== 'distancia' && <>
       <h3 className="dm-sub-admin" id="dm-sec-impresa">🖨️ Invitación impresa (¿quieres ser mi bridesmaid?)</h3>
-      <p className="ayuda">La que le darás en persona. Aquí va lo personal de ella; el diseño lo eliges al imprimir.</p>
-      <Campo label="Carta para ella">
-        <textarea rows={7} value={f.impresa_texto ?? ''} onChange={set('impresa_texto')}
-          placeholder={'Ej. Desde que nos conocimos en el colegio has estado en cada momento importante de mi vida…\n\nNo me imagino este día sin ti a mi lado.'} />
-      </Campo>
+      <p className="ayuda">La que le darás en persona: la tira de fotos y la tarjeta con marco de flores, que escribes tú a mano. Aquí eliges sus fotos.</p>
       <Campo label="Fotos para la tira">
         {guardada?.id
           ? <ElegirFotosImpresa dama={{ ...guardada, impresa_fotos: f.impresa_fotos }} fotos={d.damas_fotos.filter((x) => x.dama_id === guardada.id)}
