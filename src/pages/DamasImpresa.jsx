@@ -71,6 +71,7 @@ export function PiezaTira({ dama, fotos, cfg, onFoto }) {
 export function PiezaTarjeta({ dama, cfg }) {
   return (
     <article className="pz pz-tarjeta" style={{ background: cfg.impresa_papel || '#FBF8F1' }}>
+      <span className="pz-ojal mc-ojal" aria-hidden />
       <p className="pz-tarjeta-linea">{cfg.impresa_linea || '¿Quieres ser mi'}</p>
       <p className="pz-script pz-tarjeta-palabra">{palabraDe(dama, cfg)}?</p>
       <p className="pz-tarjeta-fecha">{cfg.impresa_fecha || '24 · 04 · 27'}</p>
@@ -164,6 +165,7 @@ export function PiezaMarco({ dama, cfg }) {
   return (
     <article className="pz pz-marco" style={{ background: cfg.impresa_papel || '#FFFFFF' }}>
       <div className="mc-borde" />
+      <span className="pz-ojal mc-ojal" aria-hidden />
       <Ramillete lado="a" />
       <Ramillete lado="b" />
       <Detalle lado="c" />
