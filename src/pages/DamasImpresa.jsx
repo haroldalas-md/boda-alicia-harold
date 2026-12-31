@@ -174,23 +174,9 @@ export function PiezaMarco({ dama, cfg }) {
   )
 }
 
-/** Reverso: la misma tarjeta "¿Quieres ser mi Bridesmaid?" de 5×7, reducida para caber en 1/4 de página */
-export function PiezaMarcoReverso({ dama, fotos, cfg, principal, onFoto }) {
-  const foto = fotos[0] ? urlFotoDama(fotos[0].path) : null
-  return (
-    <article className="pz pz-marco-rev" style={{ background: cfg.tarjeta_fondo || '#EDEBE9' }}>
-      <div className="mc-rev-escala">
-        <Tarjeta nombre={nombreCorto(dama)} foto={foto} cfg={cfg} principal={principal}
-          estiloFoto={fotos[0] ? estiloFoto(fotos[0].encuadre) : undefined}
-          onFoto={fotos[0] && onFoto ? () => onFoto(fotos[0], ASPECTO_TARJETA) : undefined} />
-      </div>
-    </article>
-  )
-}
-
 function Pieza({ tipo, dama, fotos, cfg, principal, onFoto }) {
   if (tipo === 'marco') return <PiezaMarco dama={dama} cfg={cfg} />
-  if (tipo === 'marco-rev') return <PiezaMarcoReverso dama={dama} fotos={fotos} cfg={cfg} principal={principal} onFoto={onFoto} />
+  if (tipo === 'marco-rev') return <PiezaTarjeta dama={dama} cfg={cfg} />
   if (tipo === 'carta') return <PiezaCarta dama={dama} cfg={cfg} />
   if (tipo === 'tira') return <PiezaTira dama={dama} fotos={fotos} cfg={cfg} onFoto={onFoto} />
   if (tipo === 'tarjeta') return <PiezaTarjeta dama={dama} cfg={cfg} />
@@ -264,7 +250,7 @@ export default function VistaImpresa({ damas, todasLasFotos, paleta = [], onCerr
           {damas.length > 1 ? `${damas.length} chicas · ` : ''}{hojas.length} {hojas.length === 1 ? 'hoja' : 'hojas'} tamaño carta
           {pieza.porHoja > 1 ? ` · ${pieza.porHoja} por hoja para recortar` : ''}. Imprime en cartulina blanca o marfil.
         </p>
-        <p className="imp-tip">👆 Toca una foto para acomodarla dentro del marco.</p>
+        {tipo === 'tira' && <p className="imp-tip">👆 Toca una foto para acomodarla dentro del marco.</p>}
         {pieza.dobleCara && (<>
           <p className="imp-tip">🖨️ Imprime a doble cara, volteando por el lado largo. Cada hoja da 4 tarjetas de 1/4 de página: corta por la mitad a lo largo y a lo ancho. Al frente queda el marco para que escribas a mano; atrás, la pregunta.</p>
           <div className="dm-elegir">
@@ -279,7 +265,7 @@ export default function VistaImpresa({ damas, todasLasFotos, paleta = [], onCerr
           <button className="enlace" onClick={() => setEditar(true)}>✏️ Cambiar textos, fecha o papel (para todas)</button>
         ) : (
           <div className="tj-editor">
-            {tipo === 'marco' ? (<>
+            {tipo === 'foto' ? (<>
               <label>Arriba<input value={f.tarjeta_para} placeholder="Para mi mejor amiga" onChange={set('tarjeta_para')} /></label>
               <label>Palabra en caligrafía<input value={f.tarjeta_titulo} placeholder="Bridesmaid" onChange={set('tarjeta_titulo')} /></label>
               <label>Mensaje<textarea rows={4} value={f.tarjeta_texto} placeholder={TEXTO_TARJETA} onChange={set('tarjeta_texto')} /></label>
