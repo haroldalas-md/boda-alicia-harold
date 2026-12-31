@@ -739,9 +739,9 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--celeste); b
 .pz-carta-firma { font-size: 26pt; line-height: 1.1; }
 .pz-tira { padding: .16in .16in .1in; gap: .08in; }
 .pz-tira-bloque { width: 100%; display: flex; flex-direction: column; align-items: center; }
-.pz-tira-foto { position: relative; width: 100%; aspect-ratio: 1.12; flex: none; background: #E7E4DF; overflow: hidden; display: grid; place-items: center; color: #A29C92; font: 8pt 'Montserrat', sans-serif; }
+.pz-tira-foto { position: relative; width: 100%; aspect-ratio: 1.22; flex: none; background: #E7E4DF; overflow: hidden; display: grid; place-items: center; color: #A29C92; font: 8pt 'Montserrat', sans-serif; }
 .pz-tira-foto img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.06); display: block; }
-.pz-tira-nombre { font-size: 24pt; line-height: 1.2; margin-top: auto !important; }
+.pz-tira-nombre { font-size: 19pt; line-height: 1.3; white-space: nowrap; margin: auto 0 !important; }
 .pz-tira-linea { font-size: 14pt; line-height: 1.6; }
 .pz-tarjeta { justify-content: center; padding: .4in .3in; gap: 2px; }
 .pz-tarjeta-linea { font-family: 'Bodoni Moda', 'Cormorant Garamond', serif; font-weight: 500; text-transform: uppercase; font-size: 15pt; letter-spacing: .02em; }

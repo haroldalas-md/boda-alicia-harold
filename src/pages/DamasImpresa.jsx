@@ -20,7 +20,7 @@ export function estiloFoto(enc) {
 
 // Solo dos impresiones: la tira de fotos y la tarjeta de 1/4 de página a doble cara
 // (al frente el marco de flores para que Alicia escriba a mano; atrás, ¿quieres ser mi bridesmaid?)
-export const ASPECTO_TIRA = 1.12
+export const ASPECTO_TIRA = 1.22
 
 export const PIEZAS = [
   { valor: 'tira', label: '🎞️ Tira de fotos', ancho: 2.25, alto: 7.6, porHoja: 3 },
@@ -62,7 +62,7 @@ export function PiezaTira({ dama, fotos, cfg, onFoto }) {
           {fotos[i] ? <img src={urlFotoDama(fotos[i].path)} alt="" style={estiloFoto(fotos[i].encuadre)} /> : <span>foto {i + 1}</span>}
         </div>
       ))}
-      <p className="pz-script pz-tira-nombre">{nombreCorto(dama)}</p>
+      <p className="pz-script pz-tira-nombre">{nombreCorto(dama)} y Alicia</p>
     </article>
   )
 }
