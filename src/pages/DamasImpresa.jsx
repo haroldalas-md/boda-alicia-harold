@@ -20,6 +20,8 @@ export function estiloFoto(enc) {
 
 // Solo dos impresiones: la tira de fotos y la tarjeta de 1/4 de página a doble cara
 // (al frente el marco de flores para que Alicia escriba a mano; atrás, ¿quieres ser mi bridesmaid?)
+export const ASPECTO_TIRA = 1.12
+
 export const PIEZAS = [
   { valor: 'tira', label: '🎞️ Tira de fotos', ancho: 2.25, alto: 7.6, porHoja: 3 },
   { valor: 'marco', label: '💐 Marco para escribir (doble cara)', ancho: 4.25, alto: 5.5, porHoja: 4, dobleCara: true },
@@ -51,20 +53,16 @@ export function PiezaCarta({ dama, cfg }) {
   )
 }
 
+/** Tira de 4 fotos grandes, solo con el nombre al final */
 export function PiezaTira({ dama, fotos, cfg, onFoto }) {
-  const linea = (cfg.impresa_linea || '¿Quieres ser mi').toLowerCase()
-  const palabra = palabraDe(dama, cfg).toLowerCase()
-  const textos = [nombreCorto(dama), linea, `${palabra}?`]
   return (
     <article className="pz pz-tira" style={{ background: cfg.impresa_papel || '#FFFFFF' }}>
       {[0, 1, 2, 3].map((i) => (
-        <div key={i} className="pz-tira-bloque">
-          <div className={`pz-tira-foto ${onFoto && fotos[i] ? 'ajustable' : ''}`} onClick={() => fotos[i] && onFoto?.(fotos[i], 1.28)}>
-            {fotos[i] ? <img src={urlFotoDama(fotos[i].path)} alt="" style={estiloFoto(fotos[i].encuadre)} /> : <span>foto {i + 1}</span>}
-          </div>
-          {i < 3 && <p className={`pz-script ${i === 0 ? 'pz-tira-nombre' : 'pz-tira-linea'}`}>{textos[i]}</p>}
+        <div key={i} className={`pz-tira-foto ${onFoto && fotos[i] ? 'ajustable' : ''}`} onClick={() => fotos[i] && onFoto?.(fotos[i], ASPECTO_TIRA)}>
+          {fotos[i] ? <img src={urlFotoDama(fotos[i].path)} alt="" style={estiloFoto(fotos[i].encuadre)} /> : <span>foto {i + 1}</span>}
         </div>
       ))}
+      <p className="pz-script pz-tira-nombre">{nombreCorto(dama)}</p>
     </article>
   )
 }
