@@ -23,7 +23,7 @@ export function estiloFoto(enc) {
 export const ASPECTO_TIRA = 1.22
 
 export const PIEZAS = [
-  { valor: 'tira', label: '🎞️ Tira de fotos', ancho: 2.25, alto: 7.6, porHoja: 3 },
+  { valor: 'tira', label: '🎞️ Tira de fotos', ancho: 2.25, alto: 8.1, porHoja: 3 },
   { valor: 'marco', label: '💐 Marco para escribir (doble cara)', ancho: 4.25, alto: 5.5, porHoja: 4, dobleCara: true },
 ]
 
@@ -57,6 +57,7 @@ export function PiezaCarta({ dama, cfg }) {
 export function PiezaTira({ dama, fotos, cfg, onFoto }) {
   return (
     <article className="pz pz-tira" style={{ background: cfg.impresa_papel || '#FFFFFF' }}>
+      <span className="pz-ojal" aria-hidden />
       {[0, 1, 2, 3].map((i) => (
         <div key={i} className={`pz-tira-foto ${onFoto && fotos[i] ? 'ajustable' : ''}`} onClick={() => fotos[i] && onFoto?.(fotos[i], ASPECTO_TIRA)}>
           {fotos[i] ? <img src={urlFotoDama(fotos[i].path)} alt="" style={estiloFoto(fotos[i].encuadre)} /> : <span>foto {i + 1}</span>}

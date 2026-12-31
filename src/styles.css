@@ -737,7 +737,9 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--celeste); b
 .pz-carta-texto { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 13.5pt; line-height: 1.45; flex: 1; display: flex; flex-direction: column; gap: 12px; }
 .pz-carta-con { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 12pt; margin-top: 10px !important; }
 .pz-carta-firma { font-size: 26pt; line-height: 1.1; }
-.pz-tira { padding: .16in .16in .1in; gap: .08in; }
+.pz-tira { position: relative; padding: .66in .16in .1in; gap: .08in; }
+.pz-ojal { position: absolute; top: .2in; left: 50%; width: .26in; height: .26in; margin-left: -.13in; border-radius: 50%; border: .5pt dashed #CFCAC2; box-sizing: border-box; }
+.imp-hoja:not(.con-cortes) .pz-ojal { display: none; }
 .pz-tira-bloque { width: 100%; display: flex; flex-direction: column; align-items: center; }
 .pz-tira-foto { position: relative; width: 100%; aspect-ratio: 1.22; flex: none; background: #E7E4DF; overflow: hidden; display: grid; place-items: center; color: #A29C92; font: 8pt 'Montserrat', sans-serif; }
 .pz-tira-foto img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.06); display: block; }
