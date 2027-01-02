@@ -18,6 +18,8 @@ const TABLAS = {
   damas_hechas: { order: 'hecha_en', ascending: true },
   damas_propias: { order: 'created_at', ascending: true },
   vestidos: { order: 'orden', ascending: true },
+  damas_roles: { order: 'orden', ascending: true },
+  damas_roles_asignados: { order: 'created_at', ascending: true },
   listas_compra: { order: 'orden', ascending: true },
   compras_items: { order: 'created_at', ascending: true },
   actividad: { order: 'updated_at', ascending: false, limit: 80 },

@@ -7,6 +7,7 @@ import Vestidos from './Vestidos'
 import VistaCarta, { Carta, LETRAS } from './DamasCarta'
 import VistaImpresa, { ElegirFotosImpresa } from './DamasImpresa'
 import { BestManAdmin } from './BestMan'
+import { RolesDamas, rolesDeDama } from './DamasRoles'
 import { AdminAgenda, AdminChecklist } from './DamasExtras'
 import { AvanceChica, GuiaDamas, LoQueSigue, pendientesDamas, useGuia } from './DamasGuia'
 import { subirFotoDama, urlFotoDama } from '../lib/files'
@@ -425,6 +426,7 @@ export default function Damas({ ir }) {
       propias: x ? d.damas_propias.filter((q) => q.dama_id === x.id) : [],
       tareas: [...d.damas_tareas].sort((a, b) => a.orden - b.orden).map((t) => ({ ...t, hecha: !!x && d.damas_hechas.some((h) => h.dama_id === x.id && h.tarea_id === t.id) })),
       vestidos: [...d.vestidos].sort((a, b) => b.favorito - a.favorito), nombre: x?.nombre ?? 'Amiga', rol: x?.rol ?? 'Bridesmaid', color_id: x?.color_id ?? null, carta: x?.carta ?? null, fotos,
+      roles: x ? rolesDeDama(d, x.id) : [],
       paleta, config, grupo: d.damas.filter((g) => g.etapa === 'dama').map((g) => ({ nombre: g.nombre.split(' ')[0], color_id: g.color_id, rol: g.rol })),
     })
   }
@@ -495,6 +497,8 @@ export default function Damas({ ir }) {
           <button className="btn secundario" onClick={() => setTarjeta([...d.damas])}>🖨️ Imprimir las invitaciones de todas</button>
         )}
       </section>
+
+      <RolesDamas />
 
       <h2 className="dm-seccion">💌 Para la sorpresa</h2>
       <section className="tarjeta" onClick={() => setReunion(true)}>

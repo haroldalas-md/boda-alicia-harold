@@ -7,6 +7,7 @@ import VistaCarta from './DamasCarta'
 import { MuroVestidos } from './Vestidos'
 import { AgendaDamas, Celebracion, ChecklistDamas } from './DamasExtras'
 import Hortensia, { HortensiasSeparador } from '../components/Hortensia'
+import { MisRoles } from './DamasRoles'
 
 // Texto oscuro o claro según qué tan claro es el color
 function tinta(hex) {
@@ -117,6 +118,8 @@ export default function DamasLink({ token, datos, onCerrar }) {
           </section>
         )}
 
+
+        <MisRoles token={datos ? null : token} roles={datos ? (v.roles || []) : undefined} />
 
         <section className="dm-tarjeta">
           <h2>Nuestro color</h2>
