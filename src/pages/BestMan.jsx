@@ -11,7 +11,7 @@ const CLAUSULAS = [
   'Llevarle un buen café al novio antes de la ceremonia.',
   'Mantener al novio sin sudor (y perfumado).',
   'Prender la pista de baile.',
-  'Echar el grito más fuerte cuando suene el regional mexicano.',
+  'Asegurarse de que el DJ ponga regional mexicano (Fuerza Regida y Nodal, mínimo).',
   'Seguir siendo nakamas para siempre.',
 ]
 const linkBestMan = (token) => `${location.origin}/b/${token}`
@@ -130,7 +130,7 @@ export function Frente({ interactiva, elegida, onElegir, brindis, choque }) {
       </div>
       <div className="bm-sello">PREGUNTA<br />SERIA</div>
       <div className="bm-dibujo"><Duo brindis={brindis} choque={choque} /></div>
-      {choque && <><div className="bm-salud-txt">¡Salud, compa!</div><div className="bm-ajua">¡AJÚA!</div></>}
+      {choque && <div className="bm-salud-txt">¡Salud, compa!</div>}
       <div className="bm-ops">
         {RESPUESTAS.map((r) => (
           interactiva
@@ -245,7 +245,7 @@ export default function BestManLink({ token, previa, onCerrar }) {
       {onCerrar && <button className="bm-cerrar" onClick={onCerrar}>✕ Cerrar vista previa</button>}
       <div className="bm-col">
         <Escala><Frente interactiva elegida={elegida} onElegir={elegir} brindis={brindis} choque={choque} /></Escala>
-        <p className="bm-ayuda">{elegida ? (choque ? '¡Ajúa! ¡Salud, compa! 🍻' : '…') : 'Marca tu respuesta en la tarjeta 👆'}</p>
+        <p className="bm-ayuda">{elegida ? (choque ? '¡Salud, compa! 🍻' : '…') : 'Marca tu respuesta en la tarjeta 👆'}</p>
         {choque && <button className="bm-enlace" onClick={otraVez}>Brindar otra vez 🍻</button>}
 
         <div className="bm-carrusel">
