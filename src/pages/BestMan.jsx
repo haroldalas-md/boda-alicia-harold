@@ -9,8 +9,7 @@ export const RESPUESTAS = ['Sí', 'Claro que sí', 'Ya era hora']
 const CLAUSULAS = [
   'Ser el wedding planner del día D.',
   'Llevarle un buen café al novio antes de la ceremonia.',
-  'Mantener al novio sin sudor (y peinado).',
-  'Cuidar los anillos como si fueran tuyos.',
+  'Mantener al novio sin sudor (y perfumado).',
   'Prender la pista de baile.',
   'Seguir siendo nakamas para siempre.',
 ]
