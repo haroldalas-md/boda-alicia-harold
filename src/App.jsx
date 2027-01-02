@@ -14,6 +14,7 @@ import Damas from './pages/Damas'
 import { contarPendientesDamas } from './pages/DamasGuia'
 import Compras, { ListaPublica } from './pages/Compras'
 import DamasLink from './pages/DamasLink'
+import BestManLink from './pages/BestMan'
 
 const PESTANAS = [
   { id: 'inicio', label: 'Inicio', C: Inicio },
@@ -75,6 +76,8 @@ export default function App() {
   if (damas) return configurado ? <DamasLink token={damas[1]} /> : null
   const lista = window.location.pathname.match(/^\/l\/([0-9a-f-]{36})\/?$/i)
   if (lista) return configurado ? <ListaPublica token={lista[1]} /> : null
+  const bm = window.location.pathname.match(/^\/b\/([0-9a-f-]{36})\/?$/i)
+  if (bm) return configurado ? <BestManLink token={bm[1]} /> : null
   return <AppPrivada />
 }
 

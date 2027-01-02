@@ -6,6 +6,7 @@ import DamasLink from './DamasLink'
 import Vestidos from './Vestidos'
 import VistaCarta, { Carta, LETRAS } from './DamasCarta'
 import VistaImpresa, { ElegirFotosImpresa } from './DamasImpresa'
+import { BestManAdmin } from './BestMan'
 import { AdminAgenda, AdminChecklist } from './DamasExtras'
 import { AvanceChica, GuiaDamas, LoQueSigue, pendientesDamas, useGuia } from './DamasGuia'
 import { subirFotoDama, urlFotoDama } from '../lib/files'
@@ -455,6 +456,7 @@ export default function Damas({ ir }) {
 
       <GuiaDamas abierta={guia.abierta} onCerrar={guia.cerrar} />
       <LoQueSigue d={d} cfg={cfg} onAccion={accion} />
+      <BestManAdmin />
 
       <section className="tarjeta ancha">
         <div className="fila-entre">
