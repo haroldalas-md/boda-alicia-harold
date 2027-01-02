@@ -7,12 +7,12 @@ import { useDatos } from '../lib/data'
 const FOTOS = '/bm-464941117d8a'
 export const RESPUESTAS = ['Sí', 'Claro que sí', 'Ya era hora']
 const CLAUSULAS = [
-  'Llegar antes que el novio. Sin excusas.',
+  'Ser el wedding planner del día D.',
+  'Llevarle un buen café al novio antes de la ceremonia.',
+  'Mantener al novio sin sudor (y peinado).',
   'Cuidar los anillos como si fueran tuyos.',
-  'Mantener al novio tranquilo (y peinado).',
-  'Dar un discurso con más risas que secretos.',
-  'Abrir la pista y cerrar la fiesta.',
-  'Seguir siendo mi hermano después del "sí, acepto".',
+  'Prender la pista de baile.',
+  'Seguir siendo nakamas para siempre.',
 ]
 const linkBestMan = (token) => `${location.origin}/b/${token}`
 const L = '#1B2838'
