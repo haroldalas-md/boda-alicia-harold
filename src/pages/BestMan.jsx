@@ -11,6 +11,7 @@ const CLAUSULAS = [
   'Llevarle un buen café al novio antes de la ceremonia.',
   'Mantener al novio sin sudor (y perfumado).',
   'Prender la pista de baile.',
+  'Echar el grito más fuerte cuando suene el regional mexicano.',
   'Seguir siendo nakamas para siempre.',
 ]
 const linkBestMan = (token) => `${location.origin}/b/${token}`
@@ -89,6 +90,18 @@ export function Duo({ brindis, choque }) {
         <path d="M32 272 Q44 210 58 178 Q50 230 40 272Z" fill="#6E8F5A" />
         <path d="M288 272 Q296 210 284 166 Q278 220 280 272Z" fill="#8AA86D" /><path d="M280 272 Q272 200 262 176 Q264 230 272 272Z" fill="#6E8F5A" />
       </g>
+      <g className="bm-radio" stroke={L} strokeWidth="1.8" strokeLinejoin="round">
+        <path d="M276 232 L292 214" fill="none" />
+        <rect x="258" y="232" width="44" height="32" rx="5" fill="#C4532A" />
+        <circle cx="271" cy="249" r="9" fill="#3A3F47" /><circle cx="271" cy="249" r="3.5" fill="#8A929C" />
+        <rect x="285" y="240" width="11" height="6" rx="1.5" fill="#F3E6C4" strokeWidth="1.2" />
+        <circle cx="288" cy="254" r="2" fill="#F3E6C4" strokeWidth="1" /><circle cx="294" cy="254" r="2" fill="#F3E6C4" strokeWidth="1" />
+      </g>
+      <g className="bm-notas" fill={L} stroke="none">
+        <g className="n1"><ellipse cx="262" cy="214" rx="4" ry="3" /><path d="M265 214 V198 l6 2" stroke={L} strokeWidth="1.8" fill="none" /></g>
+        <g className="n2"><ellipse cx="282" cy="200" rx="4" ry="3" /><path d="M285 200 V184 l7 3" stroke={L} strokeWidth="1.8" fill="none" /></g>
+        <g className="n3"><ellipse cx="300" cy="212" rx="3.5" ry="2.6" /><path d="M303 212 V198" stroke={L} strokeWidth="1.8" fill="none" /></g>
+      </g>
       <Persona x={82} y={18} s={0.93} piel="#D9A47E" bigote redonda zapatos="#3A3F47" herramienta="espatula" mano={[50, -13]} brindis={brindis}
         pelo="M-34 -26 Q-38 -64 0 -62 Q38 -64 34 -26 Q28 -44 10 -42 Q-6 -50 -20 -42 Q-30 -40 -34 -26Z" />
       <Persona x={218} espejo piel="#F3D5BD" zapatos="#F7F7F7" herramienta="pinzas" mano={[49, 10]} brindis={brindis}
@@ -117,7 +130,7 @@ export function Frente({ interactiva, elegida, onElegir, brindis, choque }) {
       </div>
       <div className="bm-sello">PREGUNTA<br />SERIA</div>
       <div className="bm-dibujo"><Duo brindis={brindis} choque={choque} /></div>
-      {choque && <div className="bm-salud-txt">¡Salud!</div>}
+      {choque && <><div className="bm-salud-txt">¡Salud, compa!</div><div className="bm-ajua">¡AJÚA!</div></>}
       <div className="bm-ops">
         {RESPUESTAS.map((r) => (
           interactiva
@@ -232,7 +245,7 @@ export default function BestManLink({ token, previa, onCerrar }) {
       {onCerrar && <button className="bm-cerrar" onClick={onCerrar}>✕ Cerrar vista previa</button>}
       <div className="bm-col">
         <Escala><Frente interactiva elegida={elegida} onElegir={elegir} brindis={brindis} choque={choque} /></Escala>
-        <p className="bm-ayuda">{elegida ? (choque ? '¡Brindemos, hermano! 🍻' : '…') : 'Marca tu respuesta en la tarjeta 👆'}</p>
+        <p className="bm-ayuda">{elegida ? (choque ? '¡Ajúa! ¡Salud, compa! 🍻' : '…') : 'Marca tu respuesta en la tarjeta 👆'}</p>
         {choque && <button className="bm-enlace" onClick={otraVez}>Brindar otra vez 🍻</button>}
 
         <div className="bm-carrusel">
